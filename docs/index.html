@@ -121,7 +121,32 @@ of card decks but does not require it.  The API write up has details.
 <h2>Installation</h2>
 
 <p>
+Download the release archive and install the wheel with
+<code>pip</code>. Only <code>numpy</code> is required for the core solver;
+optional extras enable 2D/3D plotting and the PySide6 GUI interface.
+Examples can be downloaded and tried in
+<a href="examples.tar.bz2">examples.tar.bz2</a>
+(latest 15 Nov 2026).
+</p>
+<p>You can install NEC-81 one of several ways:</p>
+
+<p>
 <ul>
+<li>
+  Download:
+  <pre><a
+  href="https://udel.edu/~mm/nec81/nec81-2.2.0-py3-none-any.whl">nec81-2.2.0-py3-none-any.whl</a></pre> (latest 5 Dec 2026).<br>
+</p>
+
+<pre><code>$ pip install "nec81-2.2.0-py3-none-any.whl[full]"</code></pre>
+
+<p>
+<em>Note:</em> Do not rename the <code>.whl</code> file before installing, as
+<code>pip</code> reads the filename to verify package version and Python
+compatibility. Once installed, you can launch the GUI or CLI directly from
+any directory using <code>nec81</code> (or <code>mainsa</code> for batch runs).
+</p>
+
 <li>Without download: 
 <pre>pip install "nec81[full] @ git+https://github.com/ab3ap/nec81.git"</pre>
 <li>Clone and install:
@@ -142,7 +167,7 @@ interface directly. Passing an output report file, configuration flag,
 plotting flag, or <code>--cli</code> runs headlessly in command-line mode:
 </p>
 
-<pre>$ nec81                                   # Open GUI with a new deck
+<pre>$ nec81                                        # Open GUI with a new deck
 $ nec81 06_6m_5el_yagi.nec                     # Open deck in GUI
 $ nec81 06_6m_5el_yagi.cfg                     # Open config in GUI
 $ nec81 06_6m_5el_yagi.nec 06_6m_5el_yagi.out  # Run batch CLI mode
