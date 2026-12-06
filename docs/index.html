@@ -89,6 +89,14 @@ and
   PySide6 GUI.
 </p>
 
+<p>
+This vectorized python version of NEC-81 can be run like the original
+Fortran, using a new GUI, or via an API to call from your program with or
+without classical deck inputs.  Old card decks and a new style configuration
+file are supported.  A program is available to convert between deck and
+config file.
+</p>
+
 <h2>Background</h2>
 
 <p>
@@ -118,7 +126,7 @@ and
 <p>
   <strong>Download:</strong><br>
   <a href="nec81-2.2.0-release.tar.gz">nec81-2.2.0-release.tar.gz</a>
-  (latest 17 Nov 2026).<br>
+  (latest 5 Dec 2026).<br>
   <a href="examples.tar.bz2">examples.tar.bz2</a>
   (latest 15 Nov 2026).
 </p>
@@ -431,6 +439,17 @@ res=(
 )
 print('VSWR (50 Ohm):', res.vswr(50))</code></pre>
 
+<p>If the syntax above is new or unfamiliar, it is the same as
+
+<pre><code>
+model=NecModel()
+model.dipole(tag=1, segments=21, length_m=10.1, radius_m=0.001)
+model.geometryEnd(groundFlag=0)
+model.frequencySweep(14.0, 14.3, count=7)
+model.feedCenter(tag=1, segments=21)
+model.radiationPattern(0, 19, 4, 1000, 0, 0, 10, 90)
+res=model.run()
+print('VSWR (50 Ohm):', res.vswr(50))</code></pre>
 
 <h2>5. Supported NEC-2 Card Reference</h2>
 
