@@ -87,7 +87,8 @@ def rdpat(state: NECState, cur, gain, air, aii, bir, bii, cir, cii, si, cab, sab
     tmp2_dth = 0.5*state.dth*TA
     phi = state.phis - state.dph
 
-    for kph in range(1, state.nph + 1):
+    apiPat = list() if hasattr(state, 'apiRecords') else None
+    for kph in range(1, state.nph+1):
         phi += state.dph
         pha = phi*TA
         thet = state.thets - state.dth
@@ -147,6 +148,8 @@ def rdpat(state: NECState, cur, gain, air, aii, bir, bii, cir, cii, si, cab, sab
             gnmj, gnmn = db10(gcon*emajr2), db10(gcon*eminr2)
             gnv, gnh = db10(gcon*ethm2), db10(gcon*ephm2)
             gtot = db10(gcon*(ethm2 + ephm2))
+            if apiPat is not None:
+                apiPat.append((float(thet), float(phi), float(gtot)))
             recordRadiationSample(thet, phi, gtot, state.fmhz)
             freqMhz = 299.792458/max(float(state.wlam), 1e-12)
             recordAdfSample(freqMhz, thet, phi, gtot, gnv, gnh, etha)
@@ -230,6 +233,8 @@ def rdpat(state: NECState, cur, gain, air, aii, bir, bii, cir, cii, si, cab, sab
             iw.write(f" {t1:9.2f}{p1:9.2f} {s1:9.2f}      {t2:9.2f}{p2:9.2f} {gain[itmp3] - gmax:9.2f}      {t3:9.2f}{p3:9.2f} {gain[itmp4] - gmax:9.2f}\n")
             itmp3 += 1
             itmp4 += 1
+    if apiPat is not None:
+        state.lastApiPattern=apiPat
 
 def ffld(
     state: NECState, cur, thet: float, phi: float, x, y, z, si, bi, salp,

@@ -83,9 +83,12 @@ def nfpat(
         + ey2*npy.sin(2.0*npy.angle(eyAll))
         + ex2*npy.sin(2.0*npy.angle(exAll))
     )
-    etotAll = npy.sqrt(
-        0.5*(ez2 + ey2 + ex2) + 0.5*npy.sqrt(at*at + bt*bt)
-    )
+    etotAll = npy.sqrt(0.5*(ez2 + ey2 + ex2) + 0.5*npy.sqrt(at*at + bt*bt))
+    if hasattr(state, 'apiRecords'):
+        coords=npy.column_stack((xobAll, yobAll, zobAll))
+        fieldVec=npy.column_stack((exAll, eyAll, ezAll))
+        key='lastApiNearH' if state.nfeh == 1 else 'lastApiNearE'
+        setattr(state, key, (coords, fieldVec))
 
     fieldName = (
         "Near Magnetic Field" if state.nfeh == 1
