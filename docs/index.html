@@ -90,11 +90,15 @@ and
 </p>
 
 <p>
-This vectorized python version of NEC-81 can be run like the original
-Fortran, using a new GUI, or via an API to call from your program with or
-without classical deck inputs.  Old card decks and a new style configuration
-file are supported.  A program is available to convert between deck and
-config file.
+This vectorized python version of NEC-81 can be run several ways:
+<ul>
+<li>Exactly like the original Fortran,
+<li>Using a GUI with results plotted, or
+<li>Via an API for programmatic use of NEC-81.
+</ul>
+Old card decks and a new style configuration file are supported.  A program
+is available to convert between deck and config file.  The API supports use
+of card decks but does not require it.  The API write up has details.
 </p>
 
 <h2>Background</h2>
@@ -117,46 +121,25 @@ config file.
 <h2>Installation</h2>
 
 <p>
-  Download the release archive, extract it, and install the wheel with
-  <code>pip</code>. Only <code>numpy</code> is required for the core solver;
-  optional extras enable 2D/3D plotting and the PySide6 GUI interface.
-  (This will be updated with GitHub info.)
-</p>
-
-<p>
-  <strong>Download:</strong><br>
-  <a href="nec81-2.2.0-release.tar.gz">nec81-2.2.0-release.tar.gz</a>
-  (latest 5 Dec 2026).<br>
-  <a href="examples.tar.bz2">examples.tar.bz2</a>
-  (latest 15 Nov 2026).
-</p>
-
-<pre><code>$ tar jxf examples.tar.bz2   # Sample input files for NEC-81.
-$ tar zxf nec81-2.2.0-release.tar.gz
-$ cd nec81
-
-# Core solver only (headless)
-$ pip install nec81-2.2.0-py3-none-any.whl
-
-# Core solver + 2D/3D Matplotlib plots
-$ pip install "nec81-2.2.0-py3-none-any.whl[plots]"
-
-# Everything: solver, plots, and PySide6 GUI
-$ pip install "nec81-2.2.0-py3-none-any.whl[full]"</code></pre>
-
-<p>
-  <em>Note:</em> Do not rename the <code>.whl</code> file before installing, as
-  <code>pip</code> reads the filename to verify package version and Python
-  compatibility. Once installed, you can launch the GUI or CLI directly from
-  any directory using <code>nec81</code> (or <code>mainsa</code> for batch runs).
+<ul>
+<li>Without download: 
+<pre>pip install "nec81[full] @ git+https://github.com/ab3ap/nec81.git"</pre>
+<li>Clone and install:
+<pre>git clone https://github.com/ab3ap/nec81.git
+cd nec81
+pip install ".[full]"</pre>
+</ul>
+Change <tt>[full]</tt> to  <tt>[plots]</tt> to eliminate GUI.  Drop
+bracketed expression completely to install only CLI, like the original
+Fortran version.  You almost certainly want <tt>[full]</tt>. :-)
 </p>
 
 <h2>1. Running NEC-81 (GUI by Default &amp; Command-Line Options)</h2>
 <p>
-  Running <code>nec81</code> with no arguments or with a single
-  <code>.nec</code> or <code>.cfg</code> file opens the PySide6 GUI
-  interface directly. Passing an output report file, configuration flag,
-  plotting flag, or <code>--cli</code> runs headlessly in command-line mode:
+Running <code>nec81</code> with no arguments or with a single
+<code>.nec</code> or <code>.cfg</code> file opens the PySide6 GUI
+interface directly. Passing an output report file, configuration flag,
+plotting flag, or <code>--cli</code> runs headlessly in command-line mode:
 </p>
 
 <pre>$ nec81                                   # Open GUI with a new deck

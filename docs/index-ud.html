@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>NEC-81/SOMNEC in Python: Numerical Electromagnetics Code (NEC-2)</title>
+  <title>NEC-81 in Python: Numerical Electromagnetics Code (NEC-2)</title>
   <style>
     body {
       max-width: 860px;
@@ -61,7 +61,7 @@
 </head>
 <body>
 
-<h1>NEC-81/SOMNEC in Python: Numerical Electromagnetics Code (NEC-2)</h1>
+<h1>NEC-81 in Python: Numerical Electromagnetics Code (NEC-2)</h1>
 
 <p><i><a href="https://udel.edu/~mm/">Mike Markowski,</a></i>
 <tt>mike.ab3ap@gmail.com</tt><br>
@@ -90,27 +90,16 @@ and
 </p>
 
 <p>
-NEC-2/NEC-81 is old and improvements have left it behind in some areas.
-<a href=https://udel.edu/~mm/nec5/>NEC-5</a> has dealt with many
-shortcomings, but unfortunately must be 
-<a href=https://udel.edu/~mm/nec5/>licensed from LLNL</a>.  As Army, I was
-lucky to qualify to get source for free.  Here are some known shortcomings
-of NEC-81:
-</p>
-
-<p>
+This vectorized python version of NEC-81 can be run several ways:
 <ul>
-<li>Can't do buried wires, poor job on very low wires.
-<li>Wire joint discontinuity issues if radii differ - like Yagi tubing!
-<li>Magnetic Field Integral Equation works only on closed bodies.
-<li>Source at segment center.  (NEC-5 at segment end.)
-<li>Can't fully model insulated wire, i.e., no velocity shift.
-<li>Close wires like a dipole fan.
+<li>Exactly like the original Fortran,
+<li>Using a GUI with results plotted, or
+<li>Via an API for programmatic use of NEC-81.
 </ul>
+Old card decks and a new style configuration file are supported.  A program
+is available to convert between deck and config file.  The API supports use
+of card decks but does not require it.  The API write up has details.
 </p>
-
-<p>If they don't affect you, you are good to go!  If they do, just be aware
-that there is some error in the modeling results.
 
 <h2>Background</h2>
 
@@ -131,45 +120,52 @@ that there is some error in the modeling results.
 
 <h2>Installation</h2>
 
-<p>The core solver requires only <code>numpy</code>, with optional extras
-for Matplotlib plots and the PySide6 GUI. Please update if your code
-is older than 25 Nov 2026.  The direct line by line port was updated
-to a vectorized version and is significantly faster.  Install directly
-via <a href="https://github.com">GitHub</a> or download the latest
-release archives:</p>
-
-<h3>Option A: Install from GitHub</h3>
-<pre><code># Core solver (headless)
-$ pip install "nec81 @ git+https://github.com/ab3ap/nec81.git"
-
-# With Matplotlib plots or full GUI (replace [plots] with [full] as needed)
-$ pip install "nec81[full] @ git+https://github.com/ab3ap/nec81.git"
-</code></pre>
-
-<h3>Option B: Install from Release Archives</h3>
-<p>Download
-<a href="nec81-2.2.0-py3-none-any.whl">nec81-2.2.0-py3-none-any.whl</a>
-(dated 25 Nov 2026) and
-<a href="examples.tar.bz2">examples.tar.bz2</a>, then install the wheel:</p>
-
-<pre><code>$ pip install nec81-2.2.0-py3-none-any.whl[full]
-</code></pre>
-<p><em>Note:</em> Keep the <code>.whl</code> filename unchanged for compatibility checks, and run the tool globally using <code>nec81</code>.</p>
-
 <p>
-  Running <code>nec81.py</code> with no arguments or with a single
-  <code>.nec</code> or <code>.cfg</code> file opens the PySide6 GUI
-  interface directly. Passing an output report file, configuration flag,
-  plotting flag, or <code>--cli</code> runs headlessly in command-line mode:
+  Download the release archive, extract it, and install the wheel with
+  <code>pip</code>. Only <code>numpy</code> is required for the core solver;
+  optional extras enable 2D/3D plotting and the PySide6 GUI interface.
+  (This will be updated with GitHub info.)
 </p>
 
-<pre>$ nec81.py                                   # Open GUI with a new deck
-$ nec81.py 06_6m_5el_yagi.nec                     # Open deck in GUI
-$ nec81.py 06_6m_5el_yagi.cfg                     # Open config in GUI
-$ nec81.py 06_6m_5el_yagi.nec 06_6m_5el_yagi.out  # Run batch CLI mode
-$ nec81.py --config 06_6m_5el_yagi.cfg            # Run from config file
-$ nec81.py --write-config-template my_antenna.cfg # Generate starter .cfg
-$ nec81.py --cli                                  # Original Unit 23/24 prompt</pre>
+<p>
+  <strong>Download:</strong><br>
+  <a href="nec81-2.2.0-py3-none-any.whl">nec81-2.2.0-py3-none-any.whl</a>
+  (latest 5 Dec 2026).<br>
+  <a href="examples.tar.bz2">examples.tar.bz2</a>
+  (latest 15 Nov 2026).
+</p>
+
+<pre><code># Core solver only (headless)
+$ pip install nec81-2.2.0-py3-none-any.whl
+
+# Core solver + 2D/3D Matplotlib plots
+$ pip install "nec81-2.2.0-py3-none-any.whl[plots]"
+
+# Everything: solver, plots, and PySide6 GUI
+$ pip install "nec81-2.2.0-py3-none-any.whl[full]"</code></pre>
+
+<p>
+<em>Note:</em> Do not rename the <code>.whl</code> file before installing, as
+<code>pip</code> reads the filename to verify package version and Python
+compatibility. Once installed, you can launch the GUI or CLI directly from
+any directory using <code>nec81</code> (or <code>mainsa</code> for batch runs).
+</p>
+
+<h2>1. Running NEC-81 (GUI by Default &amp; Command-Line Options)</h2>
+<p>
+Running <code>nec81</code> with no arguments or with a single
+<code>.nec</code> or <code>.cfg</code> file opens the PySide6 GUI
+interface directly. Passing an output report file, configuration flag,
+plotting flag, or <code>--cli</code> runs headlessly in command-line mode:
+</p>
+
+<pre>$ nec81                                   # Open GUI with a new deck
+$ nec81 06_6m_5el_yagi.nec                     # Open deck in GUI
+$ nec81 06_6m_5el_yagi.cfg                     # Open config in GUI
+$ nec81 06_6m_5el_yagi.nec 06_6m_5el_yagi.out  # Run batch CLI mode
+$ nec81 --config 06_6m_5el_yagi.cfg            # Run from config file
+$ nec81 --write-config-template my_antenna.cfg # Generate starter .cfg
+$ nec81 --cli                                  # Original Unit 23/24 prompt</pre>
 
 <table>
   <tr>
@@ -225,7 +221,7 @@ $ nec81.py --cli                                  # Original Unit 23/24 prompt</
 <h2>2. Desktop GUI &amp; Visualization Suite</h2>
 
 <p>
-  Launching <code>nec81.py</code> opens a six-tab PySide6 GUI:
+  Launching <code>nec81</code> opens a six-tab PySide6 GUI:
 </p>
 
 <ul>
@@ -418,7 +414,44 @@ plotDirectory plots
 plotFormat png
 showPlots true</pre>
 
-<h2>4. Supported NEC-2 Card Reference</h2>
+<h2>4. Python Programmatic API (<code>necApi.py</code>)</h2>
+<p>
+  External Python scripts and optimizers can build models directly in memory
+  with one method per NEC-2 card, run multi-frequency sweeps without temporary
+  disk files, and access impedances, currents, far-field gain grids, and near
+  fields as NumPy arrays via <code>NecModel</code> and
+  <code>NecResults</code>.
+</p>
+<p>
+  See the <a href="necApi.html">NEC-81 Python API Reference</a> for the full
+  method table, matrix shapes, and a complete 3-element Yagi sweep example:
+</p>
+<pre><code>from nec81 import NecModel
+
+res=(
+    NecModel()
+    .dipole(tag=1, segments=21, length_m=10.1, radius_m=0.001)
+    .geometryEnd(groundFlag=0)
+    .frequencySweep(start_MHz=14.0, stop_MHz=14.3, count=7)
+    .feedCenter(tag=1, segments=21)
+    .radiationPattern(0, 19, 4, 1000, 0, 0, 10, 90)
+    .run()
+)
+print('VSWR (50 Ohm):', res.vswr(50))</code></pre>
+
+<p>If the syntax above is new or unfamiliar, it is the same as
+
+<pre><code>
+model=NecModel()
+model.dipole(tag=1, segments=21, length_m=10.1, radius_m=0.001)
+model.geometryEnd(groundFlag=0)
+model.frequencySweep(14.0, 14.3, count=7)
+model.feedCenter(tag=1, segments=21)
+model.radiationPattern(0, 19, 4, 1000, 0, 0, 10, 90)
+res=model.run()
+print('VSWR (50 Ohm):', res.vswr(50))</code></pre>
+
+<h2>5. Supported NEC-2 Card Reference</h2>
 
 <p>The original NEC-81 documentation is recommended to fully understand
 options available.  For those already familiar, here is a summary of
@@ -493,7 +526,10 @@ be seen at <a href=https://udel.edu/~mm/nsma/>NSMA viewer</a>.
   <li><strong>MoM Matrix Fill, Kernels &amp; Ground:</strong> <code>cmset.py</code>, <code>eksc.py</code>, <code>etmns.py</code>, <code>hintg.py</code>, <code>intrp.py</code>, <code>load.py</code></li>
   <li><strong>Symmetry, N.G.F. &amp; Linear Solvers:</strong> <code>fbngf.py</code>, <code>factr.py</code>, <code>factrs.py</code>, <code>netwk.py</code>, <code>couple.py</code></li>
   <li><strong>Near &amp; Far Field Evaluation:</strong> <code>nfpat.py</code>, <code>rdpat.py</code></li>
-  <li><strong>Modern Frontend &amp; Visualization:</strong> <code>nec81.py</code>, <code>config.py</code>, <code>deck.py</code>, <code>plots3d.py</code>, <code>gui.py</code></li>
+<li><strong>Modern Frontend, API &amp; Visualization:</strong>
+  <code>nec81</code>, <code>necApi.py</code>, <code>__init__.py</code>,
+  <code>config.py</code>, <code>deck.py</code>, <code>plots3d.py</code>,
+  <code>gui.py</code></li>
 </ul>
 
 <div class="note">
