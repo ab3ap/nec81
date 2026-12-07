@@ -1127,13 +1127,23 @@ def _solve_and_output_fields(
                 eff = 100*p_rad/state.pin if state.pin > 0 else 0
                 src_seg = int(state.ivqd[0]) if state.nvqd > 0 else int(state.isant[0])
                 src_tag = int(itag[src_seg - 1]) if 1 <= src_seg <= state.n else 0
-                src_summary = (
-                    f'Freq : {state.fmhz:.4g} MHz\n'
-                    f'Feed : Tag {src_tag}, Seg {src_seg}\n'
-                    f'Z in : {z_in.real:.2f} {sign_x} j{abs(z_in.imag):.2f} Ω\n'
-                    f'VSWR : {vswr:.2f}:1 (50 Ω)\n'
-                    f'Eff. : {eff:.1f}%'
-                )
+                if state.nsant + state.nvqd > 1:
+                    # state.zped holds only the last source's impedance, so
+                    # with several sources report the count, not one Z.
+                    src_summary = (
+                        f'Freq : {state.fmhz:.4g} MHz\n'
+                        f'Sources : {state.nsant + state.nvqd}\n'
+                        f'Eff. : {eff:.1f}%'
+                    )
+                else:
+                    src_summary = (
+                        f'Freq : {state.fmhz:.4g} MHz\n'
+                        f'Feed : Tag {src_tag}, Seg {src_seg}\n'
+                        f'Z in : {z_in.real:.2f} {sign_x} '
+                        f'j{abs(z_in.imag):.2f} Ω\n'
+                        f'VSWR : {vswr:.2f}:1 (50 Ω)\n'
+                        f'Eff. : {eff:.1f}%'
+                    )
 
             plotAntennaGeometry(
                 x[: state.n]*wlam,

@@ -29,6 +29,74 @@ def prnt(
     ]
     iw.write(f"\n   {intCols}   {''.join(fltParts)}   {label:<20s}\n")
 
+def _kelvinBerBeiVec(xArr):
+    '''Vectorized Kelvin functions ber, bei, ber', bei' for x >= 0.'''
+    x=npy.asarray(xArr, dtype=npy.float64)
+    ber=npy.empty_like(x)
+    bei=npy.empty_like(x)
+    berp=npy.empty_like(x)
+    beip=npy.empty_like(x)
+
+    small=x <= 8
+    if npy.any(small):
+        xs=x[small]
+        halfX=0.5*xs
+        x2=halfX*halfX
+        x4=x2*x2
+        b0=npy.ones_like(xs)
+        b1=x2
+        bp0=npy.zeros_like(xs)
+        bp1=0.5*xs
+        termR=b0.copy()
+        termI=b1.copy()
+        termRp=bp0.copy()
+        termIp=bp1.copy()
+        for k in range(1, 14):
+            c1=2*k - 1
+            c2=2*k
+            c3=2*k + 1
+            termR=-termR*x4/((c1*c1)*(c2*c2))
+            b0=b0 + termR
+            termRp=-termRp*x4/((c1*c1)*c2*c3)
+            bp0=bp0 + termRp
+            termI=-termI*x4/((c2*c2)*(c3*c3))
+            b1=b1 + termI
+            termIp=-termIp*x4/((c2*c2)*c3*(c3 + 1))
+            bp1=bp1 + termIp
+        ber[small]=b0
+        bei[small]=b1
+        berp[small]=bp0
+        beip[small]=bp1
+
+    large=~small
+    if npy.any(large):
+        xl=x[large]
+        rt2=math.sqrt(2)
+        u=xl/rt2
+        invX=1/xl
+        amp=npy.exp(u)/npy.sqrt(2*math.pi*xl)
+        ph0=u - math.pi/8
+        ph1=u + math.pi/8
+        ber[large]=amp*(npy.cos(ph0) + invX*npy.cos(ph0 - math.pi/4)/8)
+        bei[large]=amp*(npy.sin(ph0) + invX*npy.sin(ph0 - math.pi/4)/8)
+        berp[large]=amp*(npy.cos(ph1) - 3*invX*npy.cos(ph1 - math.pi/4)/8)
+        beip[large]=amp*(npy.sin(ph1) - 3*invX*npy.sin(ph1 - math.pi/4)/8)
+
+    return ber, bei, berp, beip
+
+
+def zintVec(sigl: float, rmu: float, rolam):
+    '''Vectorized internal impedance per wavelength for circular wires.'''
+    rol=npy.asarray(rolam, dtype=npy.float64)
+    if sigl <= 0 or rmu <= 0:
+        return npy.zeros(rol.shape, dtype=npy.complex128)
+    fcon=math.sqrt(2367.067*rmu*sigl)
+    x=fcon*rol
+    ber, bei, berp, beip=_kelvinBerBeiVec(x)
+    num=ber + 1j*bei
+    den=berp + 1j*beip
+    scale=1j*fcon/(2*math.pi*sigl*rol)
+    return scale*(num/den)
 
 def load(
     state: NECState, zarray, zlr, zli, zlc, si, bi, ld: int,

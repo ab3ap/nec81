@@ -147,7 +147,7 @@ def plotAntennaGeometry(
     if not plotSession.enabled or not plotSession.geometryEnabled:
         return None
     np, plt = importPlotLibraries()
-    from matplotlib import cm, colors
+    from matplotlib import cm, colormaps, colors
     from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
 
     xCenter_m = np.asarray(xCenter_m, dtype=float)
@@ -191,7 +191,7 @@ def plotAntennaGeometry(
             if np.isclose(iMax, 0.0):
                 iMax = 1e-6
             norm = colors.Normalize(vmin=0.0, vmax=iMax, clip=True)
-            cmap = cm.get_cmap("turbo")
+            cmap = colormaps["turbo"]
             lineCol = Line3DCollection(
                 segments, colors=cmap(norm(iMag)), linewidths=2.2
             )
@@ -284,7 +284,7 @@ def plotRadiationWireframe3d(theta_deg, phi_deg, gain_dB,
     dynamicRange_dB=35.0, frequency_MHz=None, suffix=""):
     """Plot gain samples as a normalized, gain-colored 3D wireframe pattern."""
     np, plt = importPlotLibraries()
-    from matplotlib import cm, colors
+    from matplotlib import cm, colormaps, colors
     from mpl_toolkits.mplot3d.art3d import Line3DCollection
 
     theta_deg = np.asarray(theta_deg, dtype=float)
@@ -326,7 +326,7 @@ def plotRadiationWireframe3d(theta_deg, phi_deg, gain_dB,
             segGains.append(0.5 * (gainGrid[i, j] + gainGrid[i + 1, j]))
 
     norm = colors.Normalize(vmin=gFloor, vmax=gMax, clip=True)
-    cmap = cm.get_cmap("turbo")
+    cmap = colormaps["turbo"]
     lineCol = Line3DCollection(segments, colors=cmap(norm(np.asarray(segGains))), linewidths=0.9)
 
     figure = plt.figure(figsize=(9, 7))
@@ -374,7 +374,7 @@ def plotRadiationPattern3d(theta_deg, phi_deg, gain_dB, frequency_MHz=None, suff
             return path
         # Samples are not on a theta/phi grid, so fall back to a surface.
     np, plt = importPlotLibraries()
-    from matplotlib import cm, colors
+    from matplotlib import cm, colormaps, colors
 
     theta_rad = np.radians(np.asarray(theta_deg, dtype=float))
     phi_rad = np.radians(np.asarray(phi_deg, dtype=float))
@@ -396,7 +396,7 @@ def plotRadiationPattern3d(theta_deg, phi_deg, gain_dB, frequency_MHz=None, suff
     figure = plt.figure(figsize=(9, 7))
     axis = figure.add_subplot(111, projection="3d")
     norm = colors.Normalize(vmin=gFloor, vmax=gMax, clip=True)
-    cmap = cm.get_cmap("turbo")
+    cmap = colormaps["turbo"]
 
     drawn_surface = False
     if np.unique(np.round(phi_rad, 6)).size >= 2 and np.unique(np.round(theta_rad, 6)).size >= 2:
@@ -604,7 +604,7 @@ def plotPolarCuts2d(series_list, dynamicRange_dB=35.0):
     if not plotSession.enabled or not plotSession.patternsEnabled or not series_list:
         return None
     np, plt = importPlotLibraries()
-    from matplotlib import cm
+    from matplotlib import cm, colormaps
 
     # Find reference peak direction & global peak gain from the highest-gain frequency
     best_idx = 0
@@ -646,7 +646,7 @@ def plotPolarCuts2d(series_list, dynamicRange_dB=35.0):
 
     dr = abs(float(dynamicRange_dB))
     rings = np.arange(-dr, 1.0, 5.0)
-    cmap = cm.get_cmap("turbo")
+    cmap = colormaps["turbo"]
     n_series = len(series_list)
     colors_list = ["tab:blue"] if n_series == 1 else [cmap(i / max(n_series - 1, 1)) for i in range(n_series)]
 

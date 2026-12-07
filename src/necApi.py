@@ -354,16 +354,39 @@ class NecModel:
                 model._add('EN')
                 break
             if code in geoCodes:
-                pad=line.ljust(80)
-                i1=int(float(pad[2:5].strip() or 0))
-                i2=int(float(pad[5:10].strip() or 0))
-                flts=[
-                    float(
-                        (pad[10 + k*10:20 + k*10].strip() or '0')
-                        .replace('D', 'E').replace('d', 'e')
-                    )
-                    for k in range(7)
-                ]
+                rest=line[2:].strip()
+                if ',' in rest or '\t' in rest:
+                    toks=rest.replace(',', ' ').split()
+                    i1=int(float(toks[0])) if len(toks) > 0 else 0
+                    i2=int(float(toks[1])) if len(toks) > 1 else 0
+                    flts=[
+                        float(
+                            toks[2 + k].replace('D', 'E').replace('d', 'e')
+                        ) if (2 + k) < len(toks) else 0
+                        for k in range(7)
+                    ]
+                else:
+                    pad=line.ljust(80)
+                    try:
+                        i1=int(float(pad[2:5].strip() or 0))
+                        i2=int(float(pad[5:10].strip() or 0))
+                        flts=[
+                            float(
+                                (pad[10 + k*10:20 + k*10].strip() or '0')
+                                .replace('D', 'E').replace('d', 'e')
+                            )
+                            for k in range(7)
+                        ]
+                    except ValueError:
+                        toks=rest.split()
+                        i1=int(float(toks[0])) if len(toks) > 0 else 0
+                        i2=int(float(toks[1])) if len(toks) > 1 else 0
+                        flts=[
+                            float(
+                                toks[2 + k].replace('D', 'E').replace('d', 'e')
+                            ) if (2 + k) < len(toks) else 0
+                            for k in range(7)
+                        ]
                 vals=[i1, i2] + flts
                 while vals and vals[-1] == 0:
                     vals.pop()
@@ -377,8 +400,21 @@ class NecModel:
         return model
 
     def toDeck(self):
-        lines=list(c.formatLine() for c in self.cards)
-        if not self.cards or self.cards[-1].code != 'EN':
+        cards=list(self.cards)
+        codes=list(c.code for c in cards)
+        # NEC needs a comment block first; supply one if missing.
+        if 'CE' not in codes:
+            cards=[NecCard(code='CM', text='NEC-81 API'),
+                   NecCard(code='CE')] + cards
+        # Nothing is solved without XQ, RP, NE, or NH; supply XQ if missing.
+        if not any(c.code in ('XQ', 'RP', 'NE', 'NH') for c in cards):
+            if cards and cards[-1].code == 'EN':
+                cards=cards[:-1] + [NecCard(code='XQ', params=(0,)),
+                                    cards[-1]]
+            else:
+                cards.append(NecCard(code='XQ', params=(0,)))
+        lines=list(c.formatLine() for c in cards)
+        if not cards or cards[-1].code != 'EN':
             lines.append('EN')
         return '\n'.join(lines) + '\n'
 
