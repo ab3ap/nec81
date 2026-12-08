@@ -151,13 +151,13 @@ class NECState:
     ntyp: npy.ndarray = field(default_factory=lambda: npy.zeros(NETMX, dtype=npy.int32))
 
     # /NETWKC/
-    cmn: npy.ndarray = field(default_factory=lambda: npy.zeros((30, 30), dtype=npy.complex64))
-    rhnt: npy.ndarray = field(default_factory=lambda: npy.zeros(30, dtype=npy.complex64))
-    ipnt: npy.ndarray = field(default_factory=lambda: npy.zeros(30, dtype=npy.int32))
-    nteqa: npy.ndarray = field(default_factory=lambda: npy.zeros(30, dtype=npy.int32))
-    ntsca: npy.ndarray = field(default_factory=lambda: npy.zeros(30, dtype=npy.int32))
-    vsrc: npy.ndarray = field(default_factory=lambda: npy.zeros(30, dtype=npy.complex128))
-    rhnx: npy.ndarray = field(default_factory=lambda: npy.zeros(30, dtype=npy.complex128))
+    cmn: npy.ndarray = field(default_factory=lambda: npy.zeros((NETMX + 1, NETMX + 1), dtype=npy.complex64))
+    rhnt: npy.ndarray = field(default_factory=lambda: npy.zeros(NETMX + 1, dtype=npy.complex64))
+    ipnt: npy.ndarray = field(default_factory=lambda: npy.zeros(NETMX + 1, dtype=npy.int32))
+    nteqa: npy.ndarray = field(default_factory=lambda: npy.zeros(NETMX + 1, dtype=npy.int32))
+    ntsca: npy.ndarray = field(default_factory=lambda: npy.zeros(NETMX + 1, dtype=npy.int32))
+    vsrc: npy.ndarray = field(default_factory=lambda: npy.zeros(NETMX + 1, dtype=npy.complex128))
+    rhnx: npy.ndarray = field(default_factory=lambda: npy.zeros(NETMX + 1, dtype=npy.complex128))
     namprt: int = 0
 
     # /FPAT/

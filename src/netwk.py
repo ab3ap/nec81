@@ -268,12 +268,14 @@ def cabc(
             tbf(state, t1x, bi, icon1, icon2, 1, i + 1)
             jsno = state.jsno
             jArr = state.jco[:jsno].astype(npy.intp) - 1
-            air[jArr] += state.ax[:jsno]*ar
-            aii[jArr] += state.ax[:jsno]*ai
-            bir[jArr] += state.bx[:jsno]*ar
-            bii[jArr] += state.bx[:jsno]*ai
-            cir[jArr] += state.cx[:jsno]*ar
-            cii[jArr] += state.cx[:jsno]*ai
+            # add.at accumulates repeated indices; a segment tied to ground
+            # appears twice in JCO and both terms must be summed.
+            npy.add.at(air, jArr, state.ax[:jsno]*ar)
+            npy.add.at(aii, jArr, state.ax[:jsno]*ai)
+            npy.add.at(bir, jArr, state.bx[:jsno]*ar)
+            npy.add.at(bii, jArr, state.bx[:jsno]*ai)
+            npy.add.at(cir, jArr, state.cx[:jsno]*ar)
+            npy.add.at(cii, jArr, state.cx[:jsno]*ai)
 
         for isIdx in range(state.nqds):
             i = int(state.iqds[isIdx])
@@ -295,12 +297,14 @@ def cabc(
             ar, ai = curd.real, curd.imag
             jsno = state.jsno
             jArr = state.jco[:jsno].astype(npy.intp) - 1
-            air[jArr] += state.ax[:jsno]*ar
-            aii[jArr] += state.ax[:jsno]*ai
-            bir[jArr] += state.bx[:jsno]*ar
-            bii[jArr] += state.bx[:jsno]*ai
-            cir[jArr] += state.cx[:jsno]*ar
-            cii[jArr] += state.cx[:jsno]*ai
+            # add.at accumulates repeated indices; a segment tied to ground
+            # appears twice in JCO and both terms must be summed.
+            npy.add.at(air, jArr, state.ax[:jsno]*ar)
+            npy.add.at(aii, jArr, state.ax[:jsno]*ai)
+            npy.add.at(bir, jArr, state.bx[:jsno]*ar)
+            npy.add.at(bii, jArr, state.bx[:jsno]*ai)
+            npy.add.at(cir, jArr, state.cx[:jsno]*ar)
+            npy.add.at(cii, jArr, state.cx[:jsno]*ai)
 
         curx[:nSeg] = (air[:nSeg] + cir[:nSeg]) + 1j*(aii[:nSeg] + cii[:nSeg])
 

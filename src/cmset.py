@@ -297,9 +297,10 @@ def cmset(
                     if 1 <= ipr <= it:
                         zaj = zarray[j - 1]
                         jss = state.jco[:jsno].astype(npy.intp) - 1
-                        cmBlk[jss, ipr - 1] -= (
-                            state.ax[:jsno] + state.cx[:jsno]
-                        )*zaj
+                        npy.subtract.at(
+                            cmBlk, (jss, ipr - 1),
+                            (state.ax[:jsno] + state.cx[:jsno])*zaj,
+                        )
 
         if state.m != 0:
             jm1 = 1 - state.mp
@@ -668,9 +669,10 @@ def cmngf(
                         irIdx = j - state.n1 - 1
                         exk = zarray[j - 1]
                         jssArr = state.jco[:jsno].astype(npy.intp) - 1
-                        cd[jssArr, irIdx] -= (
-                            state.ax[:jsno] + state.cx[:jsno]
-                        )*exk
+                        npy.subtract.at(
+                            cd, (jssArr, irIdx),
+                            (state.ax[:jsno] + state.cx[:jsno])*exk,
+                        )
 
         if state.nscon != 0:
             for i in range(1, state.nscon + 1):

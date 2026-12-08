@@ -1038,7 +1038,7 @@ def _solve_and_output_fields(
         if state.nonet != 0 and inc <= 1 and state.namprt == 0:
             iw.write('\n\n\n                                            - - - NETWORK DATA - - -\n')
             itmp3 = 0
-            itmp1 = int(state.ntyp)
+            itmp1 = int(state.ntyp[0])
             for _ in range(2):
                 if itmp1 == 3:
                     itmp1 = 2
