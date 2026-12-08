@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEC-81 desktop GUI and plots</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="yagi.html">Yagi example</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="gui.html" aria-current="page">GUI</a>
+  <a href="necApi.html">Python API</a>
+  <a href="reference.html">Reference</a>
+  <a href="fidelity.html">Fidelity</a>
+  <a href="about.html">About</a>
+</nav>
+
+<h1>The desktop GUI</h1>
+
+<p>Running <code>nec81</code> opens a six-tab PySide6 window. Give it a deck
+(<code>nec81 06_6m_5el_yagi.nec</code>) and it opens with that model loaded.</p>
+
+<p><span class="todo">[Add a screenshot of the main window. A tour of the tabs
+reads much better with one picture per tab.]</span></p>
+
+<h2>The six tabs</h2>
+<ul>
+  <li><strong>Card Editor:</strong> a structured card table with labeled
+  parameter fields and built-in documentation for every NEC-2 card.</li>
+  <li><strong>Raw Deck:</strong> a full-text editor kept in sync, both ways,
+  with the card table.</li>
+  <li><strong>Geometry:</strong> an interactive 3D preview that applies the
+  <code>GM</code>, <code>GR</code>, <code>GS</code>, and <code>GX</code>
+  transforms in deck order before you run the solver.</li>
+  <li><strong>Run:</strong> sets the report and plot paths and the toggles (3D
+  plots, Geometry, Patterns, Fields, Sources, Loads), then runs the solver in a
+  background process (<code>F5</code>) with live output.</li>
+  <li><strong>Report:</strong> the formatted NEC-81 text report.</li>
+  <li><strong>Saved Plots:</strong> browse every figure in the output
+  directory.</li>
+</ul>
+
+<h2>The plot suite</h2>
+
+<p>These come from the <a href="yagi.html">6 m Yagi example</a>. The same
+files are written by the GUI and by <code>nec81 deck.nec out.txt --plots3d</code>.
+Open any image in its own tab for detail.</p>
+
+<figure>
+  <img src="yagiGeom.png" alt="6m 5-element Yagi 3D geometry and RF currents">
+  <figcaption>3D geometry with RF current magnitude coloring and feedpoint marker.</figcaption>
+</figure>
+<figure>
+  <img src="yagiFF.png" alt="6m 5-element Yagi 3D radiation pattern">
+  <figcaption>3D gain-colored far-field wireframe pattern (35 dB dynamic range).</figcaption>
+</figure>
+<figure>
+  <img src="yagiAzEl.png" alt="6m 5-element Yagi 2D polar azimuth and elevation cuts">
+  <figcaption>2D polar azimuth and elevation cuts with F/B ratio and &minus;3 dB beamwidth.</figcaption>
+</figure>
+
+<ul>
+  <li><code>antennaGeometry3d</code>: wire segments colored by solved current
+  magnitude |I| (amps), surface patch polygons, and optional source and load
+  markers.</li>
+  <li><code>radiationPatternWireframe3d</code>: a color-graded 3D far-field
+  wireframe clamped to 35 dB and labeled with frequency and peak gain (dBi).</li>
+  <li><code>polarCuts</code>: side-by-side azimuth and elevation cuts through
+  the main lobe, annotated with front-to-back ratio and &minus;3 dB beamwidth,
+  or one color per frequency during an <code>FR</code> sweep.</li>
+  <li><code>frequencySweep</code>: a three-panel chart of VSWR, feedpoint
+  <code>R + jX</code>, and peak gain across a sweep.</li>
+  <li><code>Near_Electric_Field3d</code> and <code>Near_Magnetic_Field3d</code>:
+  3D scatter plots of near-field peak magnitudes for <code>NE</code> and
+  <code>NH</code> grids.</li>
+</ul>
+
+<h2 id="nsma">Exporting an NSMA antenna pattern</h2>
+
+<p>Many manufacturers publish antenna patterns in the
+<a href="https://www.nsma.org/recommendations/">Standard Format for Digitized
+Antenna Patterns, WG16.99.050</a>. Link budget simulators built for that format
+often cannot read NEC output. NEC-81 can write the far-field pattern as an
+NSMA <code>.adf</code> file, with <code>-a</code> on the command line or the
+matching option in the GUI. An example generated this way is on the
+<a href="https://udel.edu/~mm/nsma/">NSMA viewer</a> page.</p>
+
+<h2>Next</h2>
+<ul>
+  <li><a href="yagi.html">Yagi example</a>: read these plots for a real design.</li>
+  <li><a href="reference.html">Reference</a>: command-line options and configuration files.</li>
+</ul>
+
+<!-- Default Statcounter code for NEC-81
+https://udel.edu/~mm/nec81/ -->
+<script type="text/javascript">
+var sc_project=13366742;
+var sc_invisible=1;
+var sc_security="bf09414a";
+</script>
+<script type="text/javascript"
+src="https://www.statcounter.com/counter/counter.js"
+async></script>
+<noscript><div class="statcounter"><a title="Web Analytics"
+href="https://statcounter.com/" target="_blank"><img
+class="statcounter"
+src="https://c.statcounter.com/13366742/0/bf09414a/1/"
+alt="Web Analytics"
+referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
+<!-- End of Statcounter Code -->
+
+</body>
+</html>

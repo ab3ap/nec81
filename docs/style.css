@@ -1,0 +1,89 @@
+/* Shared style for the NEC-81 pages. */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fff;
+  --rule: #cfd4d9;
+  --wash: #f4f5f7;
+  --link: #1f4e79;
+  --todo: #fff1a8;
+}
+* { box-sizing: border-box; }
+body {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0 1.2rem 3rem;
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+}
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+h1, h2, h3, nav {
+  font-family: Helvetica, Arial, sans-serif;
+}
+h1 { margin: 1.2rem 0 0.4rem; font-size: 1.9rem; line-height: 1.2; }
+h2 {
+  margin-top: 2.2rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 1.35rem;
+}
+h3 { margin-top: 1.6rem; font-size: 1.1rem; }
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.92rem;
+}
+nav a { text-decoration: none; }
+nav a:hover, nav a[aria-current] { text-decoration: underline; }
+nav a[aria-current] { font-weight: bold; color: var(--ink); }
+pre, code {
+  font-family: Consolas, Menlo, "Courier New", monospace;
+  font-size: 0.9em;
+}
+code { background: var(--wash); padding: 0.05rem 0.3rem; }
+pre {
+  background: var(--wash);
+  border-left: 3px solid var(--rule);
+  padding: 0.7rem 1rem;
+  overflow-x: auto;
+}
+pre code { background: none; padding: 0; }
+figure { margin: 1.5rem 0; text-align: center; }
+figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
+figcaption { margin-top: 0.4rem; font-size: 0.9rem; color: #555; }
+.doors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.2rem;
+  margin: 1.2rem 0;
+}
+.doors > div { border-top: 3px solid var(--link); padding-top: 0.4rem; }
+.doors h3 { margin: 0 0 0.3rem; }
+.doors p { margin: 0.3rem 0; font-size: 0.95rem; }
+.note {
+  background: var(--wash);
+  border-left: 3px solid var(--link);
+  padding: 0.5rem 1rem;
+}
+/* Placeholders for content only the author can supply. */
+.todo { background: var(--todo); padding: 0 0.2rem; }
+@media (max-width: 600px) {
+  h1 { font-size: 1.5rem; }
+}
+
+/* Tables (reference pages) */
+.wide { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td {
+  border: 1px solid var(--rule);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--wash); font-family: Helvetica, Arial, sans-serif; }
+.toc { padding-left: 1.2rem; }

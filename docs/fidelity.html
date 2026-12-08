@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEC-81 fidelity and limitations</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="yagi.html">Yagi example</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="gui.html">GUI</a>
+  <a href="necApi.html">Python API</a>
+  <a href="reference.html">Reference</a>
+  <a href="fidelity.html" aria-current="page">Fidelity</a>
+  <a href="about.html">About</a>
+</nav>
+
+<h1>Fidelity and limitations</h1>
+
+<p>If you know NEC-2, the first question is whether to trust this port. This
+page says how results are compared with the original Fortran, what agreement
+looks like, and where NEC-2 itself, and so this port, has limits.</p>
+
+<h2>Agreement with the Fortran</h2>
+
+<p>The same deck is run through the original Fortran NEC-81 v2.2 and through
+this port, and the two reports are compared. Before either program runs, every
+real field in the deck is given an explicit decimal point (see
+<a href="#differences">Deliberate differences</a>), so both read identical
+numbers. The script <a href="fidelityTable.py">fidelityTable.py</a> runs both
+programs and builds the table below. The comparison itself is done by
+<a href="compareNec.py">compareNec.py</a>, which you can also run by hand:</p>
+
+<pre><code>$ python compareNec.py fortran.out python.out dipole</code></pre>
+
+<p>It compares the input impedance of every source, the total gain at every
+point of the radiation pattern, and the E(theta) and E(phi) field magnitudes
+and phases wherever a field is above 0.1% of its peak. Exact nulls are left
+out of the gain comparison. It prints the worst difference of each kind and
+where it occurs.</p>
+
+<div class="wide">
+<table>
+  <tr><th>Model</th><th>Cards exercised</th><th>Max |&Delta;Z|/|Z|</th><th>Max |&Delta; gain|</th><th>Max |&Delta;E|/|E|</th><th>Max phase difference</th></tr>
+  <tr><td>patch01_cube_planewave</td><td>SM SC GE FR EX NE RP XQ</td><td>0.0e+00</td><td>0.000 dB</td><td>9.9e-06</td><td>0.010&deg;</td></tr>
+  <tr><td>patch02_octahedron_3angles</td><td>SP SC GE FR EX RP XQ</td><td>0.0e+00</td><td>0.000 dB</td><td>1.0e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>patch03_frustum_circular</td><td>SM SC SP GE FR EX RP XQ</td><td>0.0e+00</td><td>0.000 dB</td><td>7.5e-06</td><td>0.010&deg;</td></tr>
+  <tr><td>patch04_dipole_beside_cube</td><td>GW SM SC GE FR EX RP XQ</td><td>3.0e-05</td><td>0.000 dB</td><td>1.8e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>patch05_dipole_over_slab</td><td>GW SM SC GE FR EX RP XQ</td><td>2.5e-05</td><td>0.000 dB</td><td>2.9e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>patch06_loop_with_cube</td><td>GW SM SC GE FR EX RP XQ</td><td>6.8e-07</td><td>0.000 dB</td><td>4.7e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>patch07_monopole_ground_box</td><td>GW SP SC GE GN FR EX RP XQ</td><td>2.8e-05</td><td>0.000 dB</td><td>3.5e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>patch09_yagi_over_slab</td><td>GW SM SC GE FR EX RP XQ</td><td>5.4e-05</td><td>0.010 dB</td><td>5.1e-04</td><td>0.040&deg;</td></tr>
+  <tr><td>01_20m_dipole</td><td>GW GE FR EX RP XQ</td><td>8.5e-06</td><td>0.000 dB</td><td>9.2e-06</td><td>0.010&deg;</td></tr>
+  <tr><td>02_20m_vertical</td><td>GW GE GN FR EX RP XQ</td><td>6.2e-05</td><td>0.000 dB</td><td>1.5e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>03_40m_inverted_v</td><td>GW GE GN FR EX RP XQ</td><td>4.5e-05</td><td>0.000 dB</td><td>3.8e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>04_10m_square_loop</td><td>GW GE FR EX RP XQ</td><td>5.5e-06</td><td>0.000 dB</td><td>1.4e-04</td><td>0.010&deg;</td></tr>
+  <tr><td>05_2m_3el_yagi</td><td>GW GE FR EX RP XQ</td><td>7.2e-05</td><td>0.010 dB</td><td>4.1e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>06_6m_5el_yagi</td><td>GW GE FR EX RP XQ</td><td>8.5e-05</td><td>0.010 dB</td><td>7.2e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>07_80m_sloping_dipole</td><td>GW GE GN FR EX RP XQ</td><td>2.5e-05</td><td>0.000 dB</td><td>2.8e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>08_2m_turnstile</td><td>GW GE FR EX RP XQ</td><td>2.0e-05</td><td>0.000 dB</td><td>8.6e-06</td><td>0.010&deg;</td></tr>
+  <tr><td>09_6m_moxon</td><td>GW GE FR EX RP XQ</td><td>2.0e-05</td><td>0.000 dB</td><td>1.0e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>10_40m_phased_verticals</td><td>GW GE GN FR EX RP XQ</td><td>2.3e-04</td><td>0.010 dB</td><td>1.9e-04</td><td>0.020&deg;</td></tr>
+</table>
+</div>
+
+<p>Across these 18 decks the worst impedance difference is 2.3e-4, the worst
+gain difference is 0.01 dB, the worst field difference is 5.1e-4, and the worst
+phase difference is 0.04&deg;. Two further decks, patch08 (the icosahedron)
+and patch10 (a dipole between cubes), are not in the table because the Fortran
+program exited without writing a report.</p>
+
+<p>Differences of a few parts in a million are what a single-precision Fortran
+and a double-precision port should show. At the exact nulls along a wire&rsquo;s
+axis the Fortran prints its numerical noise floor (about &minus;147 dB in the
+dipole above), where this port prints &minus;999.99 dB. Both fields are zero for
+practical purposes, and the comparison skips those points.</p>
+
+<p><span class="todo">[Run time, Fortran against Python, for a small and a
+large model.]</span></p>
+
+<h2 id="differences">Deliberate differences</h2>
+
+<ul>
+  <li><strong>Real fields without a decimal point.</strong> The Fortran
+  applies implied decimal places to a real field written without one. In a
+  test deck, a <code>GW</code> z coordinate of <code>10</code> came out as
+  0.0001 m and an <code>RP</code> angle step of <code>10</code> as 0.01&deg;.
+  This port reads each number as written, so a deck may say <code>10</code> and
+  get 10. When comparing with the Fortran, run decks through
+  <a href="addDecimals.py">addDecimals.py</a> first, which
+  <code>fidelityTable.py</code> does for you.</li>
+  <li><strong>Report layout.</strong> Details differ slightly, such as how the
+  comment cards are echoed. The numbers are what is compared.</li>
+</ul>
+
+<h2>Limitations</h2>
+
+<p>The first is a NEC-2 limitation. The other two are observations from testing this port, to be confirmed against the Fortran.</p>
+
+<ul>
+  <li><strong>No buried wires.</strong> NEC-2&rsquo;s ground models assume the
+  whole antenna is above the ground surface. A wire below it cannot be
+  modeled.</li>
+  <li><strong>Keep wires off finite ground.</strong> In testing, a 5 m vertical
+  whose base touched average ground (&epsilon;<sub>r</sub> = 13, 0.005 S/m)
+  gave sensible results over perfect ground (<code>GN 1</code>): 38.8 &minus;
+  j15.7 &Omega; and 5.6 dBi. With <code>GN 0</code> or <code>GN 2</code> it gave
+  implausible ones, such as 176 &minus; j293 &Omega; and &minus;6.6 dBi. Leave
+  a small gap above finite ground.</li>
+  <li><strong>Mind the feed on a floating wire.</strong> A vertical raised 5 cm
+  above ground, with the source in its first segment, reported a reactance near
+  &minus;j8700 &Omega; even over perfect ground. The source sits next to the wire&rsquo;s open lower
+  end, so keep the feed away from it.</li>
+</ul>
+
+<p>Questions or surprising results are welcome at the address on the
+<a href="index.html">home page</a>.</p>
+
+<!-- Default Statcounter code for NEC-81
+https://udel.edu/~mm/nec81/ -->
+<script type="text/javascript">
+var sc_project=13366742;
+var sc_invisible=1;
+var sc_security="bf09414a";
+</script>
+<script type="text/javascript"
+src="https://www.statcounter.com/counter/counter.js"
+async></script>
+<noscript><div class="statcounter"><a title="Web Analytics"
+href="https://statcounter.com/" target="_blank"><img
+class="statcounter"
+src="https://c.statcounter.com/13366742/0/bf09414a/1/"
+alt="Web Analytics"
+referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
+<!-- End of Statcounter Code -->
+
+</body>
+</html>

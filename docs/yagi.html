@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEC-81 example: a 5-element Yagi for 6 m</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="yagi.html" aria-current="page">Yagi example</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="gui.html">GUI</a>
+  <a href="necApi.html">Python API</a>
+  <a href="reference.html">Reference</a>
+  <a href="fidelity.html">Fidelity</a>
+  <a href="about.html">About</a>
+</nav>
+
+<h1>A 5-element Yagi for 6 m</h1>
+
+<p>
+A dipole tells you little about design. A Yagi is where a modeling tool earns
+its keep: a few parasitic elements, a few lengths and spacings, and a beam
+that appears or doesn&rsquo;t. This page walks through one model, from the deck
+to the numbers a designer cares about.
+</p>
+
+<h2>Run it</h2>
+
+<p>The deck <code>06_6m_5el_yagi.nec</code> is in
+<a href="examples.tar.bz2">examples.tar.bz2</a>. To open it in the GUI:</p>
+
+<pre><code>$ nec81 06_6m_5el_yagi.nec</code></pre>
+
+<p>Or run it headless and save the plots:</p>
+
+<pre><code>$ nec81 06_6m_5el_yagi.nec 06_6m_5el_yagi.out --plots3d</code></pre>
+
+<p>The whole deck is fourteen lines:</p>
+
+<pre><code>CM Example 06: five-element Yagi for 6 meters
+CM One reflector, one driven element, and three directors at 50.1 MHz
+CE
+GW 1,21,-1.00,-1.525,6,-1.00,1.525,6,0.008
+GW 2,21,0.00,-1.425,6,0.00,1.425,6,0.008
+GW 3,21,1.00,-1.350,6,1.00,1.350,6,0.008
+GW 4,21,2.00,-1.310,6,2.00,1.310,6,0.008
+GW 5,21,3.20,-1.280,6,3.20,1.280,6,0.008
+GE 0
+FR 0,1,0,0,50.1,0
+EX 0,2,11,0,1,0
+RP 0,19,37,1000,0,0,10,10,0,0
+XQ 0
+EN</code></pre>
+
+<p>Five parallel wires, 21 segments each with an 8 mm radius, run along y at
+x = &minus;1.00 m (the reflector, 3.05 m long), 0 (the driven element, 2.85 m),
+and 1.00, 2.00, and 3.20 m (the directors, 2.70, 2.62, and 2.56 m). The
+reflector is the longest element and the directors get progressively shorter;
+those lengths and the spacings set the phase relationships that form the
+beam, which points toward +x. <code>EX</code> puts a 1 V source on segment 11,
+the middle of wire 2. <code>RP</code> asks for gain every 10&deg; in &theta;
+and &phi;, and <code>XQ</code> runs the solver. There is no <code>GN</code>
+card, so the antenna is in free space and the 6 m height in the z coordinates
+doesn&rsquo;t affect the result.</p>
+
+<h2>Check the geometry first</h2>
+
+<p>Before trusting any numbers, look at the model. Plot
+<code>antennaGeometry3d</code> draws each wire colored by the solved current
+magnitude, with a marker at the feedpoint.</p>
+
+<figure>
+  <img src="yagiGeom.png" alt="6m 5-element Yagi 3D geometry and RF currents">
+  <figcaption>3D geometry with RF current magnitude coloring and feedpoint marker.</figcaption>
+</figure>
+
+<p>With the 1 V source, the driven element carries the most current, about
+34 mA at its peak. The first director follows at about 26 mA, the second and
+third directors at about 15 and 16 mA, and the reflector at about 11 mA. A
+wire with no current, or a feedpoint on the wrong element, is a modeling
+mistake, and it shows up here long before it shows up in the gain.</p>
+
+<h2>Read the pattern</h2>
+
+<p><code>radiationPatternWireframe3d</code> shows where the energy goes. The
+wireframe is colored by gain and clamped to a 35 dB range, so deep nulls
+don&rsquo;t stretch the plot. The title carries the frequency and peak gain.</p>
+
+<figure>
+  <img src="yagiFF.png" alt="6m 5-element Yagi 3D radiation pattern">
+  <figcaption>3D gain-colored far-field wireframe pattern (35 dB dynamic range).</figcaption>
+</figure>
+
+<p>The main lobe peaks at 10.3 dBi, along +x toward the directors. The model
+is in free space, so that is gain over an isotropic radiator. Behind the
+antenna the pattern falls to about &minus;13.7 dBi, and the rear lobes sit
+roughly 23 to 24 dB below the peak.</p>
+
+<h2>Get numbers from the polar cuts</h2>
+
+<p><code>polarCuts</code> slices the pattern through the main lobe in azimuth
+and elevation and annotates two figures designers care about.</p>
+
+<figure>
+  <img src="yagiAzEl.png" alt="6m 5-element Yagi 2D polar azimuth and elevation cuts">
+  <figcaption>2D polar azimuth and elevation cuts with F/B ratio and &minus;3 dB beamwidth.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Front-to-back (F/B) ratio</strong>,
+  about 24 dB: how much weaker the rear lobe is than the
+  front. It matters when you want to reject a signal from behind.</li>
+  <li><strong>&minus;3 dB beamwidth</strong>,
+  about 52&deg; in azimuth and 68&deg; in elevation: how wide the
+  beam is. Narrower means more gain, and more care aiming.</li>
+</ul>
+
+<p>The report&rsquo;s <code>ANTENNA INPUT PARAMETERS</code> table gives the
+feedpoint impedance: about 26.5 + j12.5 &Omega; at 50.1 MHz, a VSWR near 2.0
+in a 50 &Omega; system. A Yagi&rsquo;s feedpoint resistance is commonly well
+below 50 &Omega;, so a real one needs a matching section.</p>
+
+<h2>Change one thing and run again</h2>
+
+<p>Delete the last <code>GW</code> line, the third director, and run again.
+In the GUI that is edit, then <code>F5</code>. Nothing else in the deck
+changes.</p>
+
+<div class="wide">
+<table>
+  <tr><th></th><th>5 elements</th><th>Third director removed</th></tr>
+  <tr><td>Peak gain</td><td>10.3 dBi</td><td>9.2 dBi</td></tr>
+  <tr><td>Front-to-back</td><td>24.0 dB</td><td>11.0 dB</td></tr>
+  <tr><td>Feedpoint impedance</td><td>26.5 + j12.5 &Omega;</td><td>39.7 + j31.5 &Omega;</td></tr>
+</table>
+</div>
+
+<p>The last director costs about a decibel of gain when it is removed, and
+the rear lobes grow much more than that: a short element at the far end was
+shaping the whole pattern, not just adding to the front. That is the habit
+this tool is for: change one thing, re-run, compare. From Python it is a loop;
+see the <a href="necApi.html">Python API</a> page.</p>
+
+<h2>Across the band</h2>
+
+<p>This deck solves a single frequency. To sweep, change the
+<code>FR</code> card, for example to <code>FR 0,11,0,0,48.0,0.4</code> for 11
+points from 48.0 to 52.0 MHz. Then <code>frequencySweep</code> adds a
+three-panel chart of VSWR, feedpoint resistance and reactance
+(<code>R + jX</code>), and peak gain across the band, and
+<code>polarCuts</code> overlays one color per frequency.</p>
+
+<p>In that sweep the VSWR in 50 &Omega; is lowest, about 1.5, near 49 MHz,
+while peak gain keeps rising to about 10.4 dBi near 50.8 MHz before it falls
+off. The best match and the best gain are about 1.6 MHz apart, which is the
+kind of trade-off a sweep makes visible.</p>
+
+<figure>
+  <img src="yagiSweep.png" alt="VSWR, feedpoint resistance and reactance, and peak gain of the 6 m Yagi from 48 to 52 MHz">
+  <figcaption>The <code>frequencySweep</code> plot for the 48&ndash;52 MHz sweep.</figcaption>
+</figure>
+
+<h2>Next</h2>
+<ul>
+  <li><a href="gui.html">GUI</a>: do all of this without the command line.</li>
+  <li><a href="necApi.html">Python API</a>: script the same design and sweep it.</li>
+  <li><a href="reference.html">Reference</a>: what each card in the deck means.</li>
+</ul>
+
+<!-- Default Statcounter code for NEC-81
+https://udel.edu/~mm/nec81/ -->
+<script type="text/javascript">
+var sc_project=13366742;
+var sc_invisible=1;
+var sc_security="bf09414a";
+</script>
+<script type="text/javascript"
+src="https://www.statcounter.com/counter/counter.js"
+async></script>
+<noscript><div class="statcounter"><a title="Web Analytics"
+href="https://statcounter.com/" target="_blank"><img
+class="statcounter"
+src="https://c.statcounter.com/13366742/0/bf09414a/1/"
+alt="Web Analytics"
+referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
+<!-- End of Statcounter Code -->
+
+</body>
+</html>

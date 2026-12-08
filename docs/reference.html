@@ -1,157 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>NEC-81 in Python: Numerical Electromagnetics Code (NEC-2)</title>
-  <style>
-    body {
-      max-width: 860px;
-      margin: 2em auto;
-      padding: 0 1.2em;
-      font-family: Georgia, "Times New Roman", serif;
-      line-height: 1.55;
-      color: #111;
-      background: #fff;
-    }
-    h1, h2, h3 {
-      font-family: Helvetica, Arial, sans-serif;
-      margin-top: 1.7em;
-    }
-    h1 {
-      border-bottom: 1px solid #999;
-      padding-bottom: 0.3em;
-    }
-    h2 {
-      border-bottom: 1px solid #ddd;
-      padding-bottom: 0.2em;
-    }
-    pre, code {
-      font-family: "Courier New", Courier, monospace;
-      font-size: 0.91em;
-      background: #f5f5f5;
-    }
-    pre {
-      padding: 0.8em 1em;
-      border: 1px solid #ddd;
-      overflow-x: auto;
-    }
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      margin: 1em 0;
-      font-size: 0.92em;
-    }
-    th, td {
-      border: 1px solid #ccc;
-      padding: 0.45em 0.65em;
-      text-align: left;
-      vertical-align: top;
-    }
-    th {
-      background: #f0f0f0;
-      font-family: Helvetica, Arial, sans-serif;
-    }
-    .note {
-      background: #f9f9f9;
-      border-left: 3px solid #888;
-      padding: 0.6em 1em;
-      margin: 1em 0;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEC-81 reference: command line, configuration files, cards</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h1>NEC-81 in Python: Numerical Electromagnetics Code (NEC-2)</h1>
+<nav>
+  <a href="index.html">Home</a>
+  <a href="yagi.html">Yagi example</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="gui.html">GUI</a>
+  <a href="necApi.html">Python API</a>
+  <a href="reference.html" aria-current="page">Reference</a>
+  <a href="fidelity.html">Fidelity</a>
+  <a href="about.html">About</a>
+</nav>
 
-<p><i><a href="https://udel.edu/~mm/">Mike Markowski,</a></i>
-<tt>mike.ab3ap@gmail.com</tt><br>
-<p><em>This page is hosted at both
-<a href=https://udel.edu/~mm/nec81>University of Delaware</a>
-and
-<a href=https://github.com/ab3ap/nec81>GitHub</a></em></p>
+<h1>Reference</h1>
 
-<figure style="margin: 1.5em 0; text-align: center;">
-  <img src="collage.png" alt="NEC-81 PySide6 GUI and 3D radiation pattern" style="max-width: 100%; height: auto; border: 1px solid #ccc;">
-  <figcaption style="font-size: 0.9em; color: #555; margin-top: 0.4em;">
-    NEC-81 wire/patch geometry alongside 3D far-field pattern.
-  </figcaption>
-</figure>
+<p>Lookup tables for people who already know what they want. If you are new,
+start with the <a href="index.html">quick start</a> or the
+<a href="yagi.html">Yagi example</a>. Python methods are covered on the
+<a href="necApi.html">Python API</a> page.</p>
 
-<p>
-  This is a complete Python and NumPy conversion of the classic
-  <strong>NEC-81 (v2.2)</strong> implementation of the Numerical
-  Electromagnetics Code (NEC-2). It preserves the full Method of Moments
-  (MoM) solver for thin wires, surface patches, wire-to-patch junctions,
-  reflection and rotational symmetry, transmission lines, two-port networks,
-  lumped and distributed impedance loading, Sommerfeld/Norton ground,
-  near-field grids, and Numerical Green's Functions (N.G.F.), while adding
-  modern configuration files, 2D/3D Matplotlib plots, and an optional
-  PySide6 GUI.
-</p>
-
-<p>
-This vectorized python version of NEC-81 can be run several ways:
-<ul>
-<li>Exactly like the original Fortran,
-<li>Using a GUI with results plotted, or
-<li>Via an API for programmatic use of NEC-81.
+<ul class="toc">
+  <li><a href="#cli">Command line</a></li>
+  <li><a href="#config">Configuration files</a></li>
+  <li><a href="#cards">Card reference</a></li>
 </ul>
-Old card decks and a new style configuration file are supported.  A program
-is available to convert between deck and config file.  The API supports use
-of card decks but does not require it.  The API write up has details.
-</p>
 
-<h2>Background</h2>
-
-<p>
-  Developed at Lawrence Livermore National Laboratory by Gerald Burke and
-  Andrew Poggio in the late 1970s and early 1980s, NEC-2 became the standard
-  antenna modeling engine for amateur radio operators, engineers, and
-  researchers alike. The codebase converted here traces back to David J.
-  Pinion's 1989 NEC-81 v2.2 distribution and OH3MCK's 1991 Sun-4 Unix port.
-</p>
-
-<p>
-  Original Fortran NEC decks are unforgiving with strict 80-column field
-  alignments and terse two-letter cards. This Python port accepts both classic
-  fixed-column decks and modern comma- or space-delimited decks, while also
-  supporting self-documented configuration files and an interactive GUI.
-</p>
-
-<h2>Installation</h2>
-
-<p>
-  Download the release archive, extract it, and install the wheel with
-  <code>pip</code>. Only <code>numpy</code> is required for the core solver;
-  optional extras enable 2D/3D plotting and the PySide6 GUI interface.
-  (This will be updated with GitHub info.)
-</p>
-
-<p>
-  <strong>Download:</strong><br>
-  <a href="nec81-2.2.0-py3-none-any.whl">nec81-2.2.0-py3-none-any.whl</a>
-  (latest 5 Dec 2026).<br>
-  <a href="examples.tar.bz2">examples.tar.bz2</a>
-  (latest 15 Nov 2026).
-</p>
-
-<pre><code># Core solver only (headless)
-$ pip install nec81-2.2.0-py3-none-any.whl
-
-# Core solver + 2D/3D Matplotlib plots
-$ pip install "nec81-2.2.0-py3-none-any.whl[plots]"
-
-# Everything: solver, plots, and PySide6 GUI
-$ pip install "nec81-2.2.0-py3-none-any.whl[full]"</code></pre>
-
-<p>
-<em>Note:</em> Do not rename the <code>.whl</code> file before installing, as
-<code>pip</code> reads the filename to verify package version and Python
-compatibility. Once installed, you can launch the GUI or CLI directly from
-any directory using <code>nec81</code> (or <code>mainsa</code> for batch runs).
-</p>
-
-<h2>1. Running NEC-81 (GUI by Default &amp; Command-Line Options)</h2>
+<h2 id="cli">Command line</h2>
 <p>
 Running <code>nec81</code> with no arguments or with a single
 <code>.nec</code> or <code>.cfg</code> file opens the PySide6 GUI
@@ -159,7 +40,7 @@ interface directly. Passing an output report file, configuration flag,
 plotting flag, or <code>--cli</code> runs headlessly in command-line mode:
 </p>
 
-<pre>$ nec81                                   # Open GUI with a new deck
+<pre>$ nec81                                        # Open GUI with a new deck
 $ nec81 06_6m_5el_yagi.nec                     # Open deck in GUI
 $ nec81 06_6m_5el_yagi.cfg                     # Open config in GUI
 $ nec81 06_6m_5el_yagi.nec 06_6m_5el_yagi.out  # Run batch CLI mode
@@ -167,7 +48,7 @@ $ nec81 --config 06_6m_5el_yagi.cfg            # Run from config file
 $ nec81 --write-config-template my_antenna.cfg # Generate starter .cfg
 $ nec81 --cli                                  # Original Unit 23/24 prompt</pre>
 
-<table>
+<div class="wide"><table>
   <tr>
     <th>Option</th>
     <th>Description</th>
@@ -205,6 +86,14 @@ $ nec81 --cli                                  # Original Unit 23/24 prompt</pre
     <td>Output directory for saved plot images (default: <code>plots</code>).</td>
   </tr>
   <tr>
+    <td><code>-a</code> / <code>--adf-file [PATH]</code></td>
+    <td>Write the far-field pattern to an NSMA <code>.adf</code> file. See <a href="gui.html#nsma">NSMA export</a>.</td>
+  </tr>
+  <tr>
+    <td><code>-s</code> / <code>--somnec-file FILE</code></td>
+    <td>Sommerfeld-Norton grid file (<code>fort.21</code>) for <code>GN 2</code> ground. See <a href="about.html">About</a>.</td>
+  </tr>
+  <tr>
     <td><code>--show-sources</code> / <code>--no-show-sources</code></td>
     <td>Show or hide excitation source markers (magenta diamonds) on 3D geometry plots.</td>
   </tr>
@@ -216,59 +105,9 @@ $ nec81 --cli                                  # Original Unit 23/24 prompt</pre
     <td><code>--show-plots</code> / <code>--no-show-plots</code></td>
     <td>Keep interactive Matplotlib windows open for rotation and zooming after completion.</td>
   </tr>
-</table>
+</table></div>
 
-<h2>2. Desktop GUI &amp; Visualization Suite</h2>
-
-<p>
-  Launching <code>nec81</code> opens a six-tab PySide6 GUI:
-</p>
-
-<ul>
-  <li><strong>Card Editor:</strong> Structured card table with labeled parameter fields and built-in documentation for every NEC-2 card.</li>
-  <li><strong>Raw Deck:</strong> Full-text editor synchronized bidirectionally with the structured card table.</li>
-  <li><strong>Geometry Preview:</strong> Interactive 3D preview applying <code>GM</code>, <code>GR</code>, <code>GS</code>, and <code>GX</code> transforms in deck order before running the solver.</li>
-  <li><strong>Run:</strong> Configures report/plot paths and toggles (3D plots, Geometry, Patterns, Fields, Sources, Loads) and runs the solver in a background process (<code>F5</code>) with live stdout streaming.</li>
-  <li><strong>Report:</strong> Displays the formatted NEC-81 text output report.</li>
-  <li><strong>Saved Plots:</strong> Browses all generated figures in the output directory.</li>
-</ul>
-
-<h3>Generated Plot Suite</h3>
-
-<p>Here are examples of plots from NEC-81.  In this case, a 5-element Yagi
-for 6m is shown.  You can open each image in another tab to see it in more
-detail.
-
-<div style="display: flex; flex-wrap: wrap; gap: 1em; justify-content: center; margin: 1.5em 0;">
-  <figure style="flex: 1 1 250px; margin: 0; text-align: center;">
-    <img src="yagiGeom.png" alt="6m 5-element Yagi 3D geometry and RF currents" style="max-width: 100%; height: auto; border: 1px solid #ccc;">
-    <figcaption style="font-size: 0.88em; color: #555; margin-top: 0.3em;">
-      3D geometry with RF current magnitude coloring and feedpoint marker.
-    </figcaption>
-  </figure>
-  <figure style="flex: 1 1 250px; margin: 0; text-align: center;">
-    <img src="yagiFF.png" alt="6m 5-element Yagi 3D radiation pattern" style="max-width: 100%; height: auto; border: 1px solid #ccc;">
-    <figcaption style="font-size: 0.88em; color: #555; margin-top: 0.3em;">
-      3D gain-colored far-field wireframe pattern (35 dB dynamic range).
-    </figcaption>
-  </figure>
-  <figure style="flex: 1 1 250px; margin: 0; text-align: center;">
-    <img src="yagiAzEl.png" alt="6m 5-element Yagi 2D polar azimuth and elevation cuts" style="max-width: 100%; height: auto; border: 1px solid #ccc;">
-    <figcaption style="font-size: 0.88em; color: #555; margin-top: 0.3em;">
-      2D polar Azimuth and Elevation cuts with F/B ratio and &minus;3 dB beamwidth.
-    </figcaption>
-  </figure>
-</div>
-
-<ul>
-  <li><code>antennaGeometry3d</code>: 3D wire segments colored by solved RF current magnitude <code>|I|</code> (Amps), exact triangular/quadrilateral surface patch polygons, and optional source/load markers.</li>
-  <li><code>radiationPatternWireframe3d</code>: Dynamic-range clamped (35 dB) color-graded 3D far-field wireframe pattern labeled with frequency and peak gain (dBi).</li>
-  <li><code>polarCuts</code>: Side-by-side 2D polar Azimuth and Elevation cuts through the main lobe with automatic Front-to-Back ratio and &minus;3 dB beamwidth annotations (or multi-frequency color overlays during <code>FR</code> sweeps).</li>
-  <li><code>frequencySweep</code>: Three-panel 2D chart showing VSWR, feedpoint resistance/reactance (<code>R + jX</code>), and peak gain across frequency sweeps.</li>
-  <li><code>Near_Electric_Field3d</code> / <code>Near_Magnetic_Field3d</code>: 3D spatial scatter plots of near-field peak magnitudes for <code>NE</code> and <code>NH</code> grids.</li>
-</ul>
-
-<h2>3. Modern Configuration Files</h2>
+<h2 id="config">Configuration files</h2>
 
 <p>
   Configuration files use plain-text <code>var val</code> lines. Comments begin
@@ -278,7 +117,7 @@ detail.
   Many times examples are better than descriptions.
 </p>
 
-<table>
+<div class="wide"><table>
   <tr>
     <th>Setting</th>
     <th>Type</th>
@@ -351,7 +190,7 @@ detail.
     <td><code>true</code></td>
     <td>Keep interactive Matplotlib windows open after saving images.</td>
   </tr>
-</table>
+</table></div>
 
 <h3>Self-Contained Models via Card Groups</h3>
 
@@ -414,50 +253,14 @@ plotDirectory plots
 plotFormat png
 showPlots true</pre>
 
-<h2>4. Python Programmatic API (<code>necApi.py</code>)</h2>
-<p>
-  External Python scripts and optimizers can build models directly in memory
-  with one method per NEC-2 card, run multi-frequency sweeps without temporary
-  disk files, and access impedances, currents, far-field gain grids, and near
-  fields as NumPy arrays via <code>NecModel</code> and
-  <code>NecResults</code>.
-</p>
-<p>
-  See the <a href="necApi.html">NEC-81 Python API Reference</a> for the full
-  method table, matrix shapes, and a complete 3-element Yagi sweep example:
-</p>
-<pre><code>from nec81 import NecModel
 
-res=(
-    NecModel()
-    .dipole(tag=1, segments=21, length_m=10.1, radius_m=0.001)
-    .geometryEnd(groundFlag=0)
-    .frequencySweep(start_MHz=14.0, stop_MHz=14.3, count=7)
-    .feedCenter(tag=1, segments=21)
-    .radiationPattern(0, 19, 4, 1000, 0, 0, 10, 90)
-    .run()
-)
-print('VSWR (50 Ohm):', res.vswr(50))</code></pre>
-
-<p>If the syntax above is new or unfamiliar, it is the same as
-
-<pre><code>
-model=NecModel()
-model.dipole(tag=1, segments=21, length_m=10.1, radius_m=0.001)
-model.geometryEnd(groundFlag=0)
-model.frequencySweep(14.0, 14.3, count=7)
-model.feedCenter(tag=1, segments=21)
-model.radiationPattern(0, 19, 4, 1000, 0, 0, 10, 90)
-res=model.run()
-print('VSWR (50 Ohm):', res.vswr(50))</code></pre>
-
-<h2>5. Supported NEC-2 Card Reference</h2>
+<h2 id="cards">Card reference</h2>
 
 <p>The original NEC-81 documentation is recommended to fully understand
 options available.  For those already familiar, here is a summary of
-supported cards in this python version of NEC-81.
+supported cards in this python version of NEC-81.</p>
 
-<table>
+<div class="wide"><table>
   <tr>
     <th>Code</th>
     <th>Descriptive Name</th>
@@ -500,50 +303,14 @@ supported cards in this python version of NEC-81.
   <tr><td><code>XQ</code></td><td><code>execute</code></td><td>Option</td><td>Executes matrix fill, solve, and requested field calculations.</td></tr>
   <tr><td><code>NX</code></td><td><code>nextStructure</code></td><td>—</td><td>Resets structure state to process another deck in the same input stream.</td></tr>
   <tr><td><code>EN</code></td><td><code>end</code></td><td>—</td><td>Terminates execution and prints total run time.</td></tr>
-</table>
-
-<h2>NSMA WG16.99.050 Format</h2>
-
-<p>Many manufacturers provide antenna patterns in
-<a href="https://www.nsma.org/recommendations/"> Antenna Systems – Standard
-Format for Digitized Antenna Patterns WG16.99.050</a> format.  Link budget
-simulators designed for NSMA format files often cannot use NEC output.  This
-version of NEC-81 provides the <tt>-a</tt> or GUI option to write output in
-an NSMA format <tt>.adf</tt> file.  An example of a NEC-81 generated adf can
-be seen at <a href=https://udel.edu/~mm/nsma/>NSMA viewer</a>.
-
-<h2>Software Architecture</h2>
-
-<p>
-  The solver core was translated from the 15 Fortran source files of NEC-81
-  v2.2 into modular Python files sharing a unified <code>NECState</code>
-  dataclass in place of Fortran <code>COMMON</code> blocks:
-</p>
-
-<ul>
-  <li><strong>Core Solver &amp; State:</strong> <code>nec_state.py</code>, <code>mainsa.py</code>, <code>main2.py</code></li>
-  <li><strong>Geometry &amp; Connectivity:</strong> <code>datagn.py</code>, <code>datagn2.py</code></li>
-  <li><strong>MoM Matrix Fill, Kernels &amp; Ground:</strong> <code>cmset.py</code>, <code>eksc.py</code>, <code>etmns.py</code>, <code>hintg.py</code>, <code>intrp.py</code>, <code>load.py</code></li>
-  <li><strong>Symmetry, N.G.F. &amp; Linear Solvers:</strong> <code>fbngf.py</code>, <code>factr.py</code>, <code>factrs.py</code>, <code>netwk.py</code>, <code>couple.py</code></li>
-  <li><strong>Near &amp; Far Field Evaluation:</strong> <code>nfpat.py</code>, <code>rdpat.py</code></li>
-<li><strong>Modern Frontend, API &amp; Visualization:</strong>
-  <code>nec81</code>, <code>necApi.py</code>, <code>__init__.py</code>,
-  <code>config.py</code>, <code>deck.py</code>, <code>plots3d.py</code>,
-  <code>gui.py</code></li>
-</ul>
-
-<div class="note">
-  <strong>Dependencies:</strong> Only <code>numpy</code> is required to run the
-  NEC-81 solver engine. <code>matplotlib</code> is required for 2D/3D plots,
-  and <code>PySide6</code> is required only when launching the GUI.
-</div>
+</table></div>
 
 <!-- Default Statcounter code for NEC-81
 https://udel.edu/~mm/nec81/ -->
 <script type="text/javascript">
-var sc_project=13366742; 
-var sc_invisible=1; 
-var sc_security="bf09414a"; 
+var sc_project=13366742;
+var sc_invisible=1;
+var sc_security="bf09414a";
 </script>
 <script type="text/javascript"
 src="https://www.statcounter.com/counter/counter.js"
@@ -558,4 +325,3 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
 
 </body>
 </html>
-

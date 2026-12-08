@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About NEC-81: background, installation, architecture</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="yagi.html">Yagi example</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="gui.html">GUI</a>
+  <a href="necApi.html">Python API</a>
+  <a href="reference.html">Reference</a>
+  <a href="fidelity.html">Fidelity</a>
+  <a href="about.html" aria-current="page">About</a>
+</nav>
+
+<h1>About NEC-81</h1>
+
+<h2>Background</h2>
+
+<p>Gerald Burke and Andrew Poggio developed NEC at Lawrence Livermore National
+Laboratory in the late 1970s and early 1980s. NEC-2 became the standard
+antenna modeling engine for amateur radio operators, engineers, and
+researchers. This port traces back to David J. Pinion&rsquo;s 1989 NEC-81 v2.2
+distribution and OH3MCK&rsquo;s 1991 Sun-4 Unix port.</p>
+
+<p>Original Fortran NEC decks are unforgiving, with strict 80-column field
+alignment and terse two-letter cards. This version accepts classic
+fixed-column decks as well as comma- or space-delimited ones, and adds
+self-documenting configuration files and an interactive GUI.</p>
+
+<h2 id="install">Installation</h2>
+
+<p>Only <code>numpy</code> is required for the core solver. Optional extras add
+plotting and the PySide6 GUI. Pick one way to install:</p>
+
+<h3>From the wheel</h3>
+<p>Download <a href="https://udel.edu/~mm/nec81/nec81-2.2.0-py3-none-any.whl">nec81-2.2.0-py3-none-any.whl</a>
+(latest <span class="todo">[date]</span>), then:</p>
+<pre><code>$ pip install "nec81-2.2.0-py3-none-any.whl[full]"</code></pre>
+<p>Do not rename the <code>.whl</code> file. <code>pip</code> reads the version
+and Python compatibility from its name.</p>
+
+<h3>Without downloading</h3>
+<pre><code>$ pip install "nec81[full] @ git+https://github.com/ab3ap/nec81.git"</code></pre>
+
+<h3>From a clone</h3>
+<pre><code>$ git clone https://github.com/ab3ap/nec81.git
+$ cd nec81
+$ pip install ".[full]"</code></pre>
+
+<p><code>[full]</code> adds plotting and the GUI, and is what most people want.
+<code>[plots]</code> adds plotting without the GUI. With no brackets you get
+only the command-line solver, like the original Fortran. After installing, run
+<code>nec81</code> from any directory to start the GUI or the command line, or
+<code>mainsa</code> for batch runs. Sample decks and configuration files are in
+<a href="examples.tar.bz2">examples.tar.bz2</a>
+(latest <span class="todo">[date]</span>).</p>
+
+<h2>Software architecture</h2>
+
+<p>The solver was translated from the 15 Fortran source files of NEC-81 v2.2
+into modular Python files. A shared <code>NECState</code> dataclass takes the
+place of the Fortran <code>COMMON</code> blocks.</p>
+
+<ul>
+  <li><strong>Core solver and state:</strong> <code>necState.py</code>, <code>mainsa.py</code>, <code>main2.py</code></li>
+  <li><strong>Geometry and connectivity:</strong> <code>datagn.py</code>, <code>datagn2.py</code></li>
+  <li><strong>Matrix fill, kernels, and ground:</strong> <code>cmset.py</code>, <code>eksc.py</code>, <code>etmns.py</code>, <code>hintg.py</code>, <code>intrp.py</code>, <code>load.py</code>, and the <code>somnec</code> package, which builds Sommerfeld-Norton ground grids</li>
+  <li><strong>Symmetry, N.G.F., and linear solvers:</strong> <code>fbngf.py</code>, <code>factr.py</code>, <code>factrs.py</code>, <code>netwk.py</code>, <code>couple.py</code></li>
+  <li><strong>Near and far fields:</strong> <code>nfpat.py</code>, <code>rdpat.py</code></li>
+  <li><strong>Front end, API, and plots:</strong> <code>nec81.py</code> (command line), <code>necApi.py</code>, <code>config.py</code>, <code>deck.py</code>, <code>nsmaExport.py</code>, <code>plots3d.py</code>, <code>gui.py</code>, <code>__init__.py</code></li>
+</ul>
+
+<div class="note">
+  <strong>Dependencies:</strong> only <code>numpy</code> is needed to run the
+  solver. <code>matplotlib</code> is needed for 2D and 3D plots, and
+  <code>PySide6</code> only when you launch the GUI.
+</div>
+
+<h2>Sommerfeld-Norton ground</h2>
+
+<p>The <code>GN 2</code> ground model reads a Sommerfeld-Norton grid file
+(<code>fort.21</code>), which you give the solver with
+<code>-s FILE</code>. The package installs a <code>somnec</code> command for
+this. <span class="todo">[Add two or three sentences on how to generate the
+grid with somnec and run a GN 2 model.]</span></p>
+
+<!-- Default Statcounter code for NEC-81
+https://udel.edu/~mm/nec81/ -->
+<script type="text/javascript">
+var sc_project=13366742;
+var sc_invisible=1;
+var sc_security="bf09414a";
+</script>
+<script type="text/javascript"
+src="https://www.statcounter.com/counter/counter.js"
+async></script>
+<noscript><div class="statcounter"><a title="Web Analytics"
+href="https://statcounter.com/" target="_blank"><img
+class="statcounter"
+src="https://c.statcounter.com/13366742/0/bf09414a/1/"
+alt="Web Analytics"
+referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
+<!-- End of Statcounter Code -->
+
+</body>
+</html>

@@ -4,75 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NEC-81 Python API Reference</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-        Helvetica, Arial, sans-serif;
-      line-height: 1.6;
-      color: #1f2933;
-      max-width: 960px;
-      margin: 1.5rem auto;
-      padding: 0 1rem;
-    }
-    h1, h2, h3 { color: #102a43; line-height: 1.25; }
-    h1 { border-bottom: 2px solid #bcccdc; padding-bottom: 0.4rem; }
-    h2 {
-      margin-top: 2rem;
-      border-bottom: 1px solid #d9e2ec;
-      padding-bottom: 0.25rem;
-    }
-    code, pre {
-      font-family: "SFMono-Regular", Consolas, "Liberation Mono",
-        Menlo, monospace;
-      font-size: 0.9rem;
-    }
-    code {
-      background: #f0f4f8;
-      padding: 0.12rem 0.35rem;
-      border-radius: 3px;
-    }
-    pre {
-      background: #f8fafc;
-      border: 1px solid #d9e2ec;
-      border-left: 4px solid #334e68;
-      padding: 0.85rem 1rem;
-      overflow-x: auto;
-      border-radius: 4px;
-    }
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      margin: 1rem 0;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-    }
-    th, td {
-      border: 1px solid #d9e2ec;
-      padding: 0.5rem 0.65rem;
-      text-align: left;
-      vertical-align: top;
-    }
-    th { background: #f0f4f8; color: #102a43; }
-    .note {
-      background: #f0f4f8;
-      border-left: 4px solid #486581;
-      padding: 0.75rem 1rem;
-      margin: 1rem 0;
-    }
-    @media (max-width: 600px) {
-      body { margin: 1rem auto; padding: 0 0.75rem; }
-      h1 { font-size: 1.5rem; }
-      h2 { font-size: 1.25rem; }
-      code, pre { font-size: 0.84rem; }
-    }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="yagi.html">Yagi example</a>
+  <a href="gallery.html">Gallery</a>
+  <a href="gui.html">GUI</a>
+  <a href="necApi.html" aria-current="page">Python API</a>
+  <a href="reference.html">Reference</a>
+  <a href="fidelity.html">Fidelity</a>
+  <a href="about.html">About</a>
+</nav>
 
 <h1>NEC-81 Python API</h1>
 <p>
@@ -93,6 +38,7 @@ GW 1 21 0 -5.05 0 0 5.05 0 0.001
 GE 0
 FR 0 1 0 0 14.2
 EX 0 1 11 0 1 0
+XQ
 EN</code></pre>
 
 <h3>Step 2: Build and run it in Python</h3>
@@ -109,27 +55,30 @@ ant.frequency(0, 1, 14.2)
 ant.excitation(0, 1, 11, 0, 1, 0)
 
 res=ant.run()
-print('Z (Ohm):', res.impedances_Ohm[0])
-print('VSWR (50 Ohm):', round(float(res.vswr(50)[0]), 2))
-print('Center current (A):', res.currents_A[0, 10])</code></pre>
+z=res.impedances_Ohm[0]
+c=res.currents_A[0, 10]
+print(f'Z = {z.real:.2f}{z.imag:+.2f}j Ohm')
+print(f'VSWR (50 Ohm) = {float(res.vswr(50)[0]):.2f}')
+print(f'Center current = {c.real:.5f}{c.imag:+.5f}j A')</code></pre>
 
 <h3>Step 3: Look at the results</h3>
-<pre><code>Z (Ohm): (69.06-21.02j)
-VSWR (50 Ohm): 1.66
-Center current (A): (0.01324+0.00403j)</code></pre>
+<pre><code>Z = 69.06-21.01j Ohm
+VSWR (50 Ohm) = 1.61
+Center current = 0.01325+0.00403j A</code></pre>
 <p>
   Every result is a NumPy array indexed by frequency (and segment or angle),
   so there are no output files to parse. If you prefer shorthand helpers over
-  raw NEC parameters, lines 4&ndash;7 above can also be written as
+  raw NEC parameters, the wire and excitation calls above can also be written as
   <code>ant.dipole(1, 21, 10.1, 0.001)</code> and
   <code>ant.feedCenter(1, 21)</code>.
 </p>
 
 <h2>2. Sweeping a Band &amp; Checking Gain</h2>
 <p>
-  To sweep across 20 meters and compute the far-field pattern at each step,
-  change <code>frequency</code> to <code>frequencySweep</code> and add
-  <code>radiationPattern</code> before calling <code>run()</code>:
+  To sweep a band and compute the far-field pattern at each step, use
+  <code>frequencySweep</code> and add <code>radiationPattern</code> before
+  calling <code>run()</code>. This example is a 3-element Yagi for 20 meters
+  built with the <code>yagi()</code> helper:
 </p>
 <pre><code>import numpy as np
 from nec81 import NecModel
@@ -158,9 +107,27 @@ for f, z, swr, g in zip(
     res.peakGain_dBi(),
 ):
     print(f'{f:6.2f} MHz | Z = {z.real:5.1f}{z.imag:+6.1f}j | VSWR = {swr:4.2f} | Gain = {g:4.2f} dBi')</code></pre>
+<pre><code> 14.00 MHz | Z =  32.1 -25.7j | VSWR = 2.15 | Gain = 7.46 dBi
+ 14.05 MHz | Z =  31.4 -23.4j | VSWR = 2.09 | Gain = 7.48 dBi
+ 14.10 MHz | Z =  30.4 -20.9j | VSWR = 2.05 | Gain = 7.51 dBi
+ 14.15 MHz | Z =  29.1 -18.2j | VSWR = 2.03 | Gain = 7.54 dBi
+ 14.20 MHz | Z =  27.7 -15.3j | VSWR = 2.04 | Gain = 7.58 dBi
+ 14.25 MHz | Z =  26.1 -12.1j | VSWR = 2.06 | Gain = 7.63 dBi
+ 14.30 MHz | Z =  24.4  -8.6j | VSWR = 2.12 | Gain = 7.69 dBi
+ 14.35 MHz | Z =  22.7  -4.8j | VSWR = 2.23 | Gain = 7.76 dBi</code></pre>
+<p>
+  Each row is one frequency. The VSWR is lowest near the middle of the band,
+  and the peak gain rises slowly toward the top edge.
+</p>
 
 <h2>3. A Few Rules to Keep in Mind</h2>
 <ul>
+  <li><strong>Comment block and <code>XQ</code> are automatic:</strong> A
+    classic deck needs <code>CM</code>/<code>CE</code> comments first and an
+    <code>XQ</code> (or <code>RP</code>) card to start the solver. The builder
+    adds them when you leave them out. Call <code>comment()</code>,
+    <code>commentEnd()</code>, or <code>execute()</code> yourself if you want
+    your own title or an explicit run.</li>
   <li><strong>Keep standard NEC card order:</strong> Put geometry cards first,
     then <code>geometryEnd()</code>, then ground/loads, then frequency and
     excitation, and finally pattern/near-field requests before
