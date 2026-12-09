@@ -32,12 +32,12 @@ This site is hosted at both
 </figure>
 
 <p>
-NEC models an antenna as many short wire segments and surface patches,
-solves for the current on each one, and from those currents computes
-impedance, gain, and radiation patterns. This is a complete Python and NumPy
-conversion of NEC-81 v2.2, the classic Method of Moments implementation of
-NEC-2. It reads the old card decks, adds a GUI with 3D plots, and can be
-called from your own Python code.
+NEC models an antenna as many short wire segments and surface patches, and
+solves for the current on each one.  That is the first big step.  From those
+currents it computes impedance, gain, and radiation patterns. This is a
+complete NumPy-vectorized Python conversion of NEC-81 v2.2 and its classic
+Method of Moments implementation of NEC-2. It reads old card decks, adds a
+GUI with 3D plots, and can be called from your own Python code.
 </p>
 
 <div class="doors">
@@ -64,16 +64,22 @@ called from your own Python code.
 
 <p>Download the
 <a href="https://udel.edu/~mm/nec81/nec81-2.2.0-py3-none-any.whl">wheel</a>
-(latest 7 Dec 2026) and install it. Only <code>numpy</code> is required for the
-solver; <code>[full]</code> adds plotting and the GUI.</p>
+(latest 8 Dec 2026) and install it. Only <code>numpy</code> is required for the
+solver; <code>[full]</code> adds plotting and the GUI.  You almost certainly
+want the full installation. :-)</p>
 
 <pre><code>$ pip install "nec81-2.2.0-py3-none-any.whl[full]"</code></pre>
+
+If you download a newer version of the wheel than you previously installed,
+use this command.  It reinstalls the wheel without re-installing
+dependencies:
+<pre><code>$ pip install --force-reinstall --no-deps "nec81-2.2.0-py3-none-any.whl[full]"</code></pre>
 
 <p>Prefer no download? <code>pip install "nec81[full] @
 git+https://github.com/ab3ap/nec81.git"</code> works too. The
 <a href="about.html">About</a> page lists other ways to install.</p>
 
-<p>Now the smallest useful model: a half-wave dipole for 20 m. Save this as
+<p>Here is a small useful model: a half-wave dipole for 20 m. Save this as
 <code>dipole.nec</code>:</p>
 
 <pre><code>CM 20m half-wave dipole
@@ -85,8 +91,12 @@ EX 0 1 11 0 1 0
 XQ
 EN</code></pre>
 
-<p>Each line is a <em>card</em>. <code>CM</code> and <code>CE</code> are a
-comment. <code>GW</code> is a wire: tag 1, 21 segments, from y = &minus;5.05 m
+<p>Each line is a <em>card</em>. Yup, as in a Hollerith punch card.
+When NEC was new each line of what is now an input file was an individual
+card, and the collection of cards is a deck.  The name has stuck though
+paper cards are long gone.  Comments start the deck with <code>CM</code>
+cards and are ended with the <code>CE</code> card.  <code>GW</code> is a
+(geometry) wire: tag 1, 21 segments, (x,y,z) endpoints from y = &minus;5.05 m
 to +5.05 m, radius 1 mm. <code>GE</code> ends the geometry. <code>FR</code>
 sets one frequency, 14.2 MHz. <code>EX</code> puts a 1 V source on segment 11,
 the middle. <code>XQ</code> runs the solver; without it the deck is read but
@@ -100,7 +110,7 @@ table gives the input impedance: about 69.1 &minus; j21.0 &Omega;, a VSWR of
 <code>nec81 dipole.nec</code> with no output file and the GUI opens with the
 deck loaded.</p>
 
-<p>The same antenna from Python:</p>
+<p>Programmatically, here is the same antenna from Python:</p>
 
 <pre><code>from nec81 import NecModel
 
@@ -112,14 +122,13 @@ print(f'VSWR (50 Ohm) = {float(res.vswr(50)[0]):.2f}')</code></pre>
 <pre><code>Z = 69.06-21.01j Ohm
 VSWR (50 Ohm) = 1.61</code></pre>
 
-<p>The <a href="necApi.html">Python API</a> page builds the model in code
-instead of reading a deck.</p>
+<p>The <a href="necApi.html">Python API</a> page shows how to build the
+model in code via the API rather than reading a deck.</p>
 
 <p>This deck has no <code>RP</code> card, so it computes no pattern. The
 <a href="yagi.html">Yagi example</a> adds one and shows how to read it.
-Sample decks and configuration files are in
-<a href="https://udel.edu/~mm/nec81/examples.tar.bz2">examples.tar.bz2</a>
-(latest Nov 2026).</p>
+Sample decks and equivalent configuration files are in
+<a href="https://udel.edu/~mm/nec81/examples.tar.bz2">examples.tar.bz2</a>.</p>
 
 <h2>Where to next</h2>
 <ul>

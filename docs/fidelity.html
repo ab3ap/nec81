@@ -31,9 +31,9 @@ looks like, and where NEC-2 itself, and so this port, has limits.</p>
 this port, and the two reports are compared. Before either program runs, every
 real field in the deck is given an explicit decimal point (see
 <a href="#differences">Deliberate differences</a>), so both read identical
-numbers. The script <a href="fidelityTable.py">fidelityTable.py</a> runs both
+numbers. The script <a href="tools/fidelityTable.py">fidelityTable.py</a> runs both
 programs and builds the table below. The comparison itself is done by
-<a href="compareNec.py">compareNec.py</a>, which you can also run by hand:</p>
+<a href="tools/compareNec.py">compareNec.py</a>, which you can also run by hand:</p>
 
 <pre><code>$ python compareNec.py fortran.out python.out dipole</code></pre>
 
@@ -53,7 +53,9 @@ where it occurs.</p>
   <tr><td>patch05_dipole_over_slab</td><td>GW SM SC GE FR EX RP XQ</td><td>2.5e-05</td><td>0.000 dB</td><td>2.9e-05</td><td>0.010&deg;</td></tr>
   <tr><td>patch06_loop_with_cube</td><td>GW SM SC GE FR EX RP XQ</td><td>6.8e-07</td><td>0.000 dB</td><td>4.7e-05</td><td>0.010&deg;</td></tr>
   <tr><td>patch07_monopole_ground_box</td><td>GW SP SC GE GN FR EX RP XQ</td><td>2.8e-05</td><td>0.000 dB</td><td>3.5e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>patch08_dipole_pair_icosahedron</td><td>GW SP SC GE FR EX RP XQ</td><td>7.1e-05</td><td>0.010 dB</td><td>8.7e-05</td><td>0.010&deg;</td></tr>
   <tr><td>patch09_yagi_over_slab</td><td>GW SM SC GE FR EX RP XQ</td><td>5.4e-05</td><td>0.010 dB</td><td>5.1e-04</td><td>0.040&deg;</td></tr>
+  <tr><td>patch10_dipole_between_cubes</td><td>GW SM SC GE FR EX RP XQ</td><td>1.9e-05</td><td>0.010 dB</td><td>2.5e-05</td><td>0.010&deg;</td></tr>
   <tr><td>01_20m_dipole</td><td>GW GE FR EX RP XQ</td><td>8.5e-06</td><td>0.000 dB</td><td>9.2e-06</td><td>0.010&deg;</td></tr>
   <tr><td>02_20m_vertical</td><td>GW GE GN FR EX RP XQ</td><td>6.2e-05</td><td>0.000 dB</td><td>1.5e-05</td><td>0.010&deg;</td></tr>
   <tr><td>03_40m_inverted_v</td><td>GW GE GN FR EX RP XQ</td><td>4.5e-05</td><td>0.000 dB</td><td>3.8e-05</td><td>0.010&deg;</td></tr>
@@ -64,14 +66,19 @@ where it occurs.</p>
   <tr><td>08_2m_turnstile</td><td>GW GE FR EX RP XQ</td><td>2.0e-05</td><td>0.000 dB</td><td>8.6e-06</td><td>0.010&deg;</td></tr>
   <tr><td>09_6m_moxon</td><td>GW GE FR EX RP XQ</td><td>2.0e-05</td><td>0.000 dB</td><td>1.0e-05</td><td>0.010&deg;</td></tr>
   <tr><td>10_40m_phased_verticals</td><td>GW GE GN FR EX RP XQ</td><td>2.3e-04</td><td>0.010 dB</td><td>1.9e-04</td><td>0.020&deg;</td></tr>
+  <tr><td>mesh_10</td><td>GW GE FR EX RP</td><td>2.3e-05</td><td>0.000 dB</td><td>1.2e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>mesh_14</td><td>GW GE FR EX RP</td><td>2.4e-05</td><td>0.010 dB</td><td>5.0e-05</td><td>0.020&deg;</td></tr>
+  <tr><td>mesh_20</td><td>GW GE FR EX RP</td><td>2.4e-05</td><td>0.000 dB</td><td>4.8e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>mesh_28</td><td>GW GE FR EX RP</td><td>1.5e-05</td><td>0.000 dB</td><td>9.7e-05</td><td>0.010&deg;</td></tr>
+  <tr><td>vertical_gn0_touch</td><td>GW GE GN FR EX RP</td><td>1.1e-06</td><td>0.000 dB</td><td>4.1e-06</td><td>0.000&deg;</td></tr>
+  <tr><td>vertical_gn1_floating</td><td>GW GE GN FR EX RP</td><td>2.3e-08</td><td>0.000 dB</td><td>4.7e-06</td><td>0.000&deg;</td></tr>
 </table>
 </div>
 
-<p>Across these 18 decks the worst impedance difference is 2.3e-4, the worst
+<p>Across these 26 decks the worst impedance difference is 2.3e-4, the worst
 gain difference is 0.01 dB, the worst field difference is 5.1e-4, and the worst
-phase difference is 0.04&deg;. Two further decks, patch08 (the icosahedron)
-and patch10 (a dipole between cubes), are not in the table because the Fortran
-program exited without writing a report.</p>
+phase difference is 0.04&deg;. They cover wires, surface patches, ground
+cases, and models up to 1595 segments.</p>
 
 <p>Differences of a few parts in a million are what a single-precision Fortran
 and a double-precision port should show. At the exact nulls along a wire&rsquo;s
@@ -79,8 +86,66 @@ axis the Fortran prints its numerical noise floor (about &minus;147 dB in the
 dipole above), where this port prints &minus;999.99 dB. Both fields are zero for
 practical purposes, and the comparison skips those points.</p>
 
-<p><span class="todo">[Run time, Fortran against Python, for a small and a
-large model.]</span></p>
+<h3>Run time</h3>
+
+<p>The examples above finish in a fraction of a second, so their run times
+say little. For timing, <a href="tools/makeMeshDeck.py">makeMeshDeck.py</a>
+writes a large model on demand: a flat wire-mesh reflector, every edge
+a one-segment wire, with a half-wave dipole feed, at 299.79 MHz in free
+space. With <em>N</em> cells on a side it has 2<em>N</em>(<em>N</em>+1)
++ 21 segments, from 241 segments at <em>N</em> = 10 to 1595 at <em>N</em>
+= 28.  Every mesh edge shares tag 1, because of the tag difference
+described above.</p>
+
+<div class="wide">
+<table>
+  <tr><th>Model</th><th>Segments</th><th>Fortran</th><th>Python</th></tr>
+  <tr><td>mesh_10</td><td>241</td><td>23 ms</td><td>600 ms</td></tr>
+  <tr><td>mesh_14</td><td>441</td><td>65 ms</td><td>820 ms</td></tr>
+  <tr><td>mesh_20</td><td>861</td><td>0.34 s</td><td>1.48 s</td></tr>
+  <tr><td>mesh_28</td><td>1595</td><td>1.52 s</td><td>2.53 s</td></tr>
+</table>
+</div>
+
+<p>Times below are the median of three runs on one machine, with the original
+NEC-81 v2.2 rebuilt to allow 3000 segments. The Fortran is faster at every
+size tested, but the gap narrows as the model grows. The Python times include
+about 0.4 s of interpreter and NumPy start-up, which is why even the smallest
+examples take about 0.4 s here, against 3 to 13 ms in Fortran. At 1595 segments
+the Fortran takes 1.5 s and the Python port 2.5 s. The mesh models also agree
+with the Fortran as closely as the small ones, so single-precision arithmetic
+in the original does not degrade at this size.</p>
+
+<div class="wide">
+<table>
+<!-- run times (median of 3) -->
+  <tr><th>Model</th><th>Fortran</th><th>Python</th></tr>
+  <tr><td>mesh_10</td><td>23 ms</td><td>600 ms</td></tr>
+  <tr><td>mesh_14</td><td>65 ms</td><td>820 ms</td></tr>
+  <tr><td>mesh_20</td><td>0.34 s</td><td>1.48 s</td></tr>
+  <tr><td>mesh_28</td><td>1.52 s</td><td>2.53 s</td></tr>
+  <tr><td>patch01_cube_planewave</td><td>7 ms</td><td>450 ms</td></tr>
+  <tr><td>patch02_octahedron_3angles</td><td>9 ms</td><td>390 ms</td></tr>
+  <tr><td>patch03_frustum_circular</td><td>5 ms</td><td>380 ms</td></tr>
+  <tr><td>patch04_dipole_beside_cube</td><td>6 ms</td><td>460 ms</td></tr>
+  <tr><td>patch05_dipole_over_slab</td><td>12 ms</td><td>550 ms</td></tr>
+  <tr><td>patch06_loop_with_cube</td><td>7 ms</td><td>460 ms</td></tr>
+  <tr><td>patch07_monopole_ground_box</td><td>3 ms</td><td>410 ms</td></tr>
+  <tr><td>patch08_dipole_pair_icosahedron</td><td>8 ms</td><td>450 ms</td></tr>
+  <tr><td>patch09_yagi_over_slab</td><td>13 ms</td><td>580 ms</td></tr>
+  <tr><td>patch10_dipole_between_cubes</td><td>13 ms</td><td>640 ms</td></tr>
+  <tr><td>01_20m_dipole</td><td>7 ms</td><td>420 ms</td></tr>
+  <tr><td>02_20m_vertical</td><td>4 ms</td><td>400 ms</td></tr>
+  <tr><td>03_40m_inverted_v</td><td>6 ms</td><td>420 ms</td></tr>
+  <tr><td>04_10m_square_loop</td><td>7 ms</td><td>420 ms</td></tr>
+  <tr><td>05_2m_3el_yagi</td><td>8 ms</td><td>430 ms</td></tr>
+  <tr><td>06_6m_5el_yagi</td><td>12 ms</td><td>460 ms</td></tr>
+  <tr><td>07_80m_sloping_dipole</td><td>8 ms</td><td>430 ms</td></tr>
+  <tr><td>08_2m_turnstile</td><td>7 ms</td><td>410 ms</td></tr>
+  <tr><td>09_6m_moxon</td><td>6 ms</td><td>450 ms</td></tr>
+  <tr><td>10_40m_phased_verticals</td><td>6 ms</td><td>440 ms</td></tr>
+</table>
+</div>
 
 <h2 id="differences">Deliberate differences</h2>
 
@@ -91,15 +156,26 @@ large model.]</span></p>
   0.0001 m and an <code>RP</code> angle step of <code>10</code> as 0.01&deg;.
   This port reads each number as written, so a deck may say <code>10</code> and
   get 10. When comparing with the Fortran, run decks through
-  <a href="addDecimals.py">addDecimals.py</a> first, which
+  <a href="tools/addDecimals.py">addDecimals.py</a> first, which
   <code>fidelityTable.py</code> does for you.</li>
+  <li><strong>Tags of 100 or more.</strong> In a comma-delimited deck the
+  Fortran reads a <code>GW</code> card whose tag has three digits in the wrong
+  columns. The same 20 m dipole with tag 1 produces a report, and with tag 100
+  it produces none. This port reads any tag as written.</li>
+  <li><strong>Long input file names.</strong> The Fortran could not open input
+  files whose names were 32 or more characters: a 31-character name worked and
+  32- and 35-character names failed with a file-not-found error. This port has
+  no such limit.</li>
   <li><strong>Report layout.</strong> Details differ slightly, such as how the
   comment cards are echoed. The numbers are what is compared.</li>
 </ul>
 
-<h2>Limitations</h2>
+<h2 id="limitations">Limitations</h2>
 
-<p>The first is a NEC-2 limitation. The other two are observations from testing this port, to be confirmed against the Fortran.</p>
+<p>These come from NEC-2 itself. The original Fortran gives the same results
+as this port for the second and third cases, as the last two rows of the table
+above show, so they are not artifacts of the conversion. The <code>GN 2</code>
+figure comes from this port alone.</p>
 
 <ul>
   <li><strong>No buried wires.</strong> NEC-2&rsquo;s ground models assume the
@@ -107,9 +183,8 @@ large model.]</span></p>
   modeled.</li>
   <li><strong>Keep wires off finite ground.</strong> In testing, a 5 m vertical
   whose base touched average ground (&epsilon;<sub>r</sub> = 13, 0.005 S/m)
-  gave sensible results over perfect ground (<code>GN 1</code>): 38.8 &minus;
-  j15.7 &Omega; and 5.6 dBi. With <code>GN 0</code> or <code>GN 2</code> it gave
-  implausible ones, such as 176 &minus; j293 &Omega; and &minus;6.6 dBi. Leave
+  gave sensible results over perfect ground (<code>GN 1</code>): 33.9 &minus; j13.8 &Omega; and 5.1 dBi. With <code>GN 0</code> or <code>GN 2</code> it gave
+  implausible ones, 176 &minus; j854 &Omega; and &minus;8.0 dBi with <code>GN 0</code>, and 154 &minus; j256 &Omega; and &minus;7.1 dBi with <code>GN 2</code>. Leave
   a small gap above finite ground.</li>
   <li><strong>Mind the feed on a floating wire.</strong> A vertical raised 5 cm
   above ground, with the source in its first segment, reported a reactance near

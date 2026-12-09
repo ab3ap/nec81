@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEC-81 gallery</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="yagi.html">Yagi example</a>
+  <a href="gallery.html" aria-current="page">Gallery</a>
+  <a href="gui.html">GUI</a>
+  <a href="necApi.html">Python API</a>
+  <a href="reference.html">Reference</a>
+  <a href="fidelity.html">Fidelity</a>
+  <a href="about.html">About</a>
+</nav>
+
+<h1>Gallery</h1>
+
+<p>Models worth opening, each with its deck in
+<a href="examples.tar.bz2">examples.tar.bz2</a>. Load one in the GUI, or run it
+from the command line with <code>--plots3d</code> to get the same pictures.</p>
+
+<h2>A 5-element Yagi for 6 m</h2>
+
+<figure>
+  <img src="yagiGeom.png" alt="6m 5-element Yagi 3D geometry and RF currents">
+  <figcaption>Wires colored by solved current, with the feedpoint marked.</figcaption>
+</figure>
+
+<p>Five wires, one source, 10.3 dBi in free space. The
+<a href="yagi.html">Yagi example</a> walks through this one step by step.</p>
+<pre><code>$ nec81 06_6m_5el_yagi.nec</code></pre>
+
+<h2>Dipoles beside an icosahedron of surface patches</h2>
+
+<figure>
+  <img src="dipolesIcosGeom.png" alt="Two vertical dipoles beside a surface-patch icosahedron, wires colored by current">
+  <figcaption>Two wire dipoles and a 20-face patch icosahedron, with the dipoles colored by current magnitude.</figcaption>
+</figure>
+
+<p>This model mixes thin wires with surface patches in one solve. At
+299.79 MHz (a 1 m wavelength), two parallel dipoles sit a quarter wavelength
+apart and are fed 90&deg; out of phase, which gives a one-sided, cardioid-like
+pattern. A 20-face icosahedron of triangular surface patches, about 0.34 m
+across, stands half a wavelength beyond the pair as a scatterer.</p>
+
+<p>Run it, then compare with the same deck with the <code>SP</code> and
+<code>SC</code> cards removed. The pair alone peaks at about 5.7 dBi. With the
+icosahedron it peaks at about 7.7 dBi, in the same direction, because the
+patch body sits behind the pair and acts like a reflector. The front-to-back
+ratio improves from about 3.4 dB to 5.1 dB.</p>
+
+<figure>
+  <img src="dipolesIcosPat.png" alt="3D radiation pattern of the dipoles and icosahedron">
+  <figcaption>The 3D far-field pattern, peaking at about 7.7 dBi away from the icosahedron.</figcaption>
+</figure>
+
+<figure>
+  <img src="dipolesIcosGui.png" alt="The NEC-81 GUI with the icosahedron model loaded">
+  <figcaption>The same model in the <a href="gui.html">GUI</a>.</figcaption>
+</figure>
+
+<p>The deck is <code>patch08_dipole_pair_icosahedron.nec</code> in
+<a href="examples.tar.bz2">examples.tar.bz2</a>:</p>
+<pre><code>$ nec81 patch08_dipole_pair_icosahedron.nec</code></pre>
+
+</body>
+</html>

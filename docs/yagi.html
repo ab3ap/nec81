@@ -22,10 +22,9 @@
 <h1>A 5-element Yagi for 6 m</h1>
 
 <p>
-A dipole tells you little about design. A Yagi is where a modeling tool earns
-its keep: a few parasitic elements, a few lengths and spacings, and a beam
-that appears or doesn&rsquo;t. This page walks through one model, from the deck
-to the numbers a designer cares about.
+Yagi design shows where a modeling tool earns its keep.  We'll use a few
+parasitic elements, and a few lengths and spacings.  This page walks through
+one model, from the deck to the numbers a designer cares about.
 </p>
 
 <h2>Run it</h2>
@@ -69,9 +68,9 @@ doesn&rsquo;t affect the result.</p>
 
 <h2>Check the geometry first</h2>
 
-<p>Before trusting any numbers, look at the model. Plot
-<code>antennaGeometry3d</code> draws each wire colored by the solved current
-magnitude, with a marker at the feedpoint.</p>
+<p>Before jumping to results, look at the model. The geometry plot
+draws each wire colored by the solved current magnitude, with a marker at
+the feedpoint.</p>
 
 <figure>
   <img src="yagiGeom.png" alt="6m 5-element Yagi 3D geometry and RF currents">
@@ -86,9 +85,10 @@ mistake, and it shows up here long before it shows up in the gain.</p>
 
 <h2>Read the pattern</h2>
 
-<p><code>radiationPatternWireframe3d</code> shows where the energy goes. The
+<p>The far-field radiation pattern plot shows where the energy goes. The
 wireframe is colored by gain and clamped to a 35 dB range, so deep nulls
-don&rsquo;t stretch the plot. The title carries the frequency and peak gain.</p>
+don&rsquo;t stretch the plot. The title carries the frequency and peak gain.
+</p>
 
 <figure>
   <img src="yagiFF.png" alt="6m 5-element Yagi 3D radiation pattern">
@@ -102,8 +102,8 @@ roughly 23 to 24 dB below the peak.</p>
 
 <h2>Get numbers from the polar cuts</h2>
 
-<p><code>polarCuts</code> slices the pattern through the main lobe in azimuth
-and elevation and annotates two figures designers care about.</p>
+<p>The two cuts most important to the designer are through the main lobe in
+azimuth and elevation.  Measurements are annotated on the two figures.</p>
 
 <figure>
   <img src="yagiAzEl.png" alt="6m 5-element Yagi 2D polar azimuth and elevation cuts">
@@ -112,15 +112,15 @@ and elevation and annotates two figures designers care about.</p>
 
 <ul>
   <li><strong>Front-to-back (F/B) ratio</strong>,
-  about 24 dB: how much weaker the rear lobe is than the
+  about 24 dB, showing how much weaker the rear lobe is than the
   front. It matters when you want to reject a signal from behind.</li>
   <li><strong>&minus;3 dB beamwidth</strong>,
-  about 52&deg; in azimuth and 68&deg; in elevation: how wide the
-  beam is. Narrower means more gain, and more care aiming.</li>
+  about 52&deg; in azimuth and 68&deg; in elevation, how wide the
+  beam is. Narrower means more gain and requires more care aiming.</li>
 </ul>
 
 <p>The report&rsquo;s <code>ANTENNA INPUT PARAMETERS</code> table gives the
-feedpoint impedance: about 26.5 + j12.5 &Omega; at 50.1 MHz, a VSWR near 2.0
+feedpoint impedance, about 26.5 + j12.5 &Omega; at 50.1 MHz, a VSWR near 2.0
 in a 50 &Omega; system. A Yagi&rsquo;s feedpoint resistance is commonly well
 below 50 &Omega;, so a real one needs a matching section.</p>
 
@@ -140,10 +140,10 @@ changes.</p>
 </div>
 
 <p>The last director costs about a decibel of gain when it is removed, and
-the rear lobes grow much more than that: a short element at the far end was
+the rear lobes grow much more than that.  A short element at the far end was
 shaping the whole pattern, not just adding to the front. That is the habit
-this tool is for: change one thing, re-run, compare. From Python it is a loop;
-see the <a href="necApi.html">Python API</a> page.</p>
+this tool is for, change something, re-run, compare. From Python it is a
+loop as shown in the <a href="necApi.html">Python API</a> page.</p>
 
 <h2>Across the band</h2>
 

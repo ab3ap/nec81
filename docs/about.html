@@ -34,6 +34,20 @@ alignment and terse two-letter cards. This version accepts classic
 fixed-column decks as well as comma- or space-delimited ones, and adds
 self-documenting configuration files and an interactive GUI.</p>
 
+<p>And NEC-2 isn't all powerful:
+<ul>
+<li>It cannot model buried wires and does a poor job on very low wires.
+<li>Wire joint discontinuity issues if radii differ (like Yagi tubing!).
+<li>Magnetic Field Integral Equation works only on closed bodies.
+<li>Source is at segment center.
+<li>Can't fully model insulated wire (no velocity shift).
+<li>Can't handle closely spaced wires, like near apex of a fan dipole.
+</ul>
+When these things are important to you, you need to move to 
+<a href=https://udel.edu/~mm/nec5/>NEC-5</a>.  However, it is not open
+source and must be licensed for a fee.
+</p>
+
 <h2 id="install">Installation</h2>
 
 <p>Only <code>numpy</code> is required for the core solver. Optional extras add
@@ -41,7 +55,7 @@ plotting and the PySide6 GUI. Pick one way to install:</p>
 
 <h3>From the wheel</h3>
 <p>Download <a href="https://udel.edu/~mm/nec81/nec81-2.2.0-py3-none-any.whl">nec81-2.2.0-py3-none-any.whl</a>
-(latest 7 Dec 2026), then:</p>
+(latest 8 Dec 2026), then:</p>
 <pre><code>$ pip install "nec81-2.2.0-py3-none-any.whl[full]"</code></pre>
 <p>Do not rename the <code>.whl</code> file. <code>pip</code> reads the version
 and Python compatibility from its name.</p>
@@ -83,13 +97,64 @@ place of the Fortran <code>COMMON</code> blocks.</p>
   <code>PySide6</code> only when you launch the GUI.
 </div>
 
-<h2>Sommerfeld-Norton ground</h2>
+<h2 id="somnec">Sommerfeld-Norton ground (GN 2)</h2>
 
-<p>The <code>GN 2</code> ground model reads a Sommerfeld-Norton grid file
-(<code>fort.21</code>), which you give the solver with
-<code>-s FILE</code>. The package installs a <code>somnec</code> command for
-this. <span class="todo">[Add two or three sentences on how to generate the
-grid with somnec and run a GN 2 model.]</span></p>
+<p>NEC offers three ground models. <code>GN 1</code> is a perfect ground.
+<code>GN 0</code> uses a reflection-coefficient approximation for a real
+ground, and is fast. <code>GN 2</code> uses the full Sommerfeld-Norton
+solution, which takes more work but is accurate close to the ground. The
+Sommerfeld fields are looked up in tables, and the <code>somnec</code> command
+builds those tables for your ground.</p>
+
+<h3>1. Build the grid</h3>
+
+<pre><code>$ somnec -e 13 -s 0.005 -f 14.2 -o fort.21</code></pre>
+
+<div class="wide">
+<table>
+  <tr><th>Option</th><th>Meaning</th></tr>
+  <tr><td><code>-e EPR</code></td><td>Relative dielectric constant of the ground.</td></tr>
+  <tr><td><code>-s SIG</code></td><td>Conductivity in siemens per meter.</td></tr>
+  <tr><td><code>-f FREQ</code></td><td>Frequency in MHz.</td></tr>
+  <tr><td><code>-o OUT</code></td><td>Output file (default <code>fort.21</code>).</td></tr>
+  <tr><td><code>-p</code></td><td>Also print the grid tables.</td></tr>
+  <tr><td><code>-r</code></td><td>Wrap the output in 4-byte Fortran record markers, the layout of a Fortran unformatted file.</td></tr>
+  <tr><td><code>-z</code></td><td>Save a NumPy <code>.npz</code> file instead of <code>fort.21</code>.</td></tr>
+</table>
+</div>
+
+<p>The tables depend on the ground constants and on the frequency, so build a
+new grid when either changes. Building one took about a second and a half.</p>
+
+<h3>2. Use it</h3>
+
+<p>Put a <code>GN 2</code> card in the deck, with the same dielectric constant
+and conductivity, and give the grid to the solver with <code>-s</code>:</p>
+
+<pre><code>GN 2,0,0,0,13.0,0.005
+
+$ nec81 dipole.nec dipole.out -s fort.21</code></pre>
+
+<p>Both the plain and the <code>-r</code> form of the file are accepted.</p>
+
+<h3>When does it matter?</h3>
+
+<p>A 20 m dipole at 14.2 MHz over average ground (&epsilon;<sub>r</sub> = 13,
+0.005 S/m), solved both ways:</p>
+
+<div class="wide">
+<table>
+  <tr><th>Height</th><th><code>GN 0</code></th><th><code>GN 2</code></th></tr>
+  <tr><td>10 m (0.47&lambda;)</td><td>68.1 &minus; j31.5 &Omega;, 7.08 dBi</td><td>68.7 &minus; j31.5 &Omega;, 7.05 dBi</td></tr>
+  <tr><td>3 m (0.14&lambda;)</td><td>55.0 &minus; j0.0 &Omega;, 5.62 dBi</td><td>58.0 &minus; j3.2 &Omega;, 5.37 dBi</td></tr>
+  <tr><td>1 m (0.05&lambda;)</td><td>40.5 &minus; j1.5 &Omega;, 1.13 dBi</td><td>60.0 &minus; j12.7 &Omega;, &minus;0.65 dBi</td></tr>
+</table>
+</div>
+
+<p>High above ground the two agree closely, so <code>GN 0</code> is enough. As
+the antenna comes down the results part company, and <code>GN 2</code> is the
+one to use. Keep wires above the ground surface in either case; see
+<a href="fidelity.html#limitations">Limitations</a>.</p>
 
 </body>
 </html>
