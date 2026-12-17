@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "nec81"
 version = "2.2.0"
 description = "Python and NumPy implementation of NEC-81 (NEC-2)"
+license = "MIT"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
@@ -33,6 +34,10 @@ full = [
 nec81 = "nec81.nec81:main"
 mainsa = "nec81.mainsa:run_nec"
 somnec = "nec81.somnec.somnec:main"
+
+[project.urls]
+Homepage = "https://udel.edu/~mm/nec81/"
+Repository = "https://github.com/ab3ap/nec81/"
 
 [tool.setuptools]
 packages = ["nec81", "nec81.somnec"]
