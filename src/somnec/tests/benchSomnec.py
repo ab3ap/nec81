@@ -2,7 +2,7 @@
 
 import time
 import numpy as np
-from somnecMain import SomnecGridGenerator
+from somnec import SomnecGridGenerator
 
 
 def runBenchmark():

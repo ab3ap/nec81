@@ -9,6 +9,9 @@ matplotlib 3.11.2. Patched files in this folder are drop-in replacements.
 | 2 | `necApi.py` `run()` / `toDeck()` | Builder models fail or silently return zeros unless the caller adds `comment()`, `commentEnd()`, and `execute()` (or an `RP` request) | Fixed: `necApi.py` |
 | 3 | `load.py` lines 8 and 114 | `NameError: name 'zintVec' is not defined`. Hits every `LD` type 5 load, including `copperLoad()` | Fixed in the 6 Dec wheel |
 | 4 | `mainsa.py` ~line 1120 | Geometry plot annotation with several sources shows the first source's tag/segment but the last source's impedance and VSWR | Fixed: `mainsa.py` |
+| 5 | `mainsa.py` line 1041 | Every deck with an `NT` or `TL` card crashes: `TypeError: only 0-dimensional arrays can be converted to Python scalars` (`int(state.ntyp)` on an array) | Fixed: `mainsa.py` |
+| 6 | `necState.py` lines 154-160, `netwk.py` | After 5 is fixed, `NT`/`TL` decks still crash: `IndexError: index 99 is out of bounds for axis 0 with size 30`. `netwk.py` uses NDIMNP = 101 but the network work arrays are sized 30 | Fixed: `necState.py` |
+| 7 | `netwk.py` `cabc()` (two places), `cmset.py` load fill (two places) | A segment tied to ground has its current wrong: input impedance about 14% high for a monopole touching ground, segment current about 12% low | Fixed: `netwk.py`, `cmset.py` |
 
 ## 1. Removed matplotlib colormap call
 
@@ -84,7 +87,39 @@ Fix: with more than one source the box shows the source count and efficiency
 only; single-source models are unchanged. Verified on the icosahedron and Yagi
 decks.
 
-## 5. Repository
+## 5. `NT`/`TL` networks crash (`mainsa.py` line 1041)
 
-At 6 Dec 09:24 the GitHub `main` lacked fixes 1 to 4 and `zintVec`, so a git
-install gets the broken code.
+`itmp1 = int(state.ntyp)` converts the whole network-type array to a scalar.
+The Fortran reads `NTYP(1)`. Fix: `int(state.ntyp[0])`.
+
+## 6. Network arrays too small (`necState.py`)
+
+`netwk.py` sets `NDIMN, NDIMNP = 100, 101` (matching `NETMX = 100`) and stores
+source rows from the top of the arrays (`ndimnp - ntsc - 1`, about 99), but
+`cmn`, `rhnt`, `ipnt`, `nteqa`, `ntsca`, `vsrc`, and `rhnx` in `necState.py`
+were still sized 30. Fix: size them `NETMX + 1`.
+
+Verified with `tools/decks/tl_dipole.nec`, a dipole fed through a 5 m, 50 ohm
+line: input impedance 32.2 + j7.6 ohm. A quick check by hand (a near
+quarter-wave line turns 69 - j21 ohm into about 33 + j10 ohm) agrees. Decks
+without networks give the same results as before.
+
+## 7. Repeated indices dropped when summing basis functions (`netwk.py`, `cmset.py`)
+
+`cabc()` adds each basis function's A, B, C terms into the segments listed in
+`JCO` with `air[jArr] += ...`. NumPy applies a repeated index once, where the
+Fortran loop adds every term. A segment whose end is tied to ground lists
+itself twice in `JCO` (the ground junction and its own term), so one term was
+lost. Only that segment's current was affected, which made a monopole touching
+ground 14% too high in impedance and 12% low in first-segment current.
+
+Found with `tools/groundImageTest.py` (a monopole over `GN 1` must equal half a
+free-space dipole of twice the length), then located by comparing the port to
+the Fortran `SBF`, `TBF`, `TRIO`, `CABC`, and `CONECT`; only `CABC` differed.
+
+Fix: `numpy.add.at` in both loops of `cabc()`, and `numpy.subtract.at` in the
+two load fills in `cmset.py` that had the same pattern. Results for a monopole
+over `GN 1` now converge to image theory (ratio 1.0065 at 11 segments, 1.0007
+at 81). Decks with no ground-connected wire give bit-identical results before
+and after. The main matrix fill in `cmset.py` already used `numpy.add.at`.
+
