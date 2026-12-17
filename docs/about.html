@@ -50,31 +50,35 @@ source and must be licensed for a fee.
 
 <h2 id="install">Installation</h2>
 
-<p>Only <code>numpy</code> is required for the core solver. Optional extras add
-plotting and the PySide6 GUI. Pick one way to install:</p>
+<p>Only <code>numpy</code> and <code>scipy</code> are required for the core
+solver. Optional extras add plotting and the PySide6 GUI. Pick one way to
+install:</p>
 
-<h3>From the wheel</h3>
-<p>Download <a href="https://udel.edu/~mm/nec81/nec81-2.2.0-py3-none-any.whl">nec81-2.2.0-py3-none-any.whl</a>
-(latest 8 Dec 2026), then:</p>
-<pre><code>$ pip install "nec81-2.2.0-py3-none-any.whl[full]"</code></pre>
-<p>Do not rename the <code>.whl</code> file. <code>pip</code> reads the version
-and Python compatibility from its name.</p>
+<h3>From PyPI (recommended)</h3>
 
-<h3>Without downloading</h3>
-<pre><code>$ pip install "nec81[full] @ git+https://github.com/ab3ap/nec81.git"</code></pre>
+<pre><code>$ pip install "nec81[full]"</code></pre>
+
+<p>To upgrade an existing installation to the latest release:</p>
+
+<pre><code>$ pip install --upgrade "nec81[full]"</code></pre>
+
+<h3>From GitHub (latest development code)</h3>
+
+<pre><code>$ pip install "nec81[full] @ git+https://github.com"</code></pre>
 
 <h3>From a clone</h3>
-<pre><code>$ git clone https://github.com/ab3ap/nec81.git
+
+<pre><code>$ git clone https://github.com
 $ cd nec81
 $ pip install ".[full]"</code></pre>
 
-<p><code>[full]</code> adds plotting and the GUI, and is what most people want.
-<code>[plots]</code> adds plotting without the GUI. With no brackets you get
-only the command-line solver, like the original Fortran. After installing, run
-<code>nec81</code> from any directory to start the GUI or the command line, or
-<code>mainsa</code> for batch runs. Sample decks and configuration files are in
-<a href="examples.tar.bz2">examples.tar.bz2</a>
-(latest Nov 2026).</p>
+<p><code>[full]</code> adds plotting and the GUI, and is what most people
+want. <code>[plots]</code> adds plotting without the GUI. With no brackets
+you get only the command-line solver, like the original Fortran. After
+installing, run <code>nec81</code> from any directory to start the GUI or
+the command line, or <code>mainsa</code> for batch runs. Sample decks and
+configuration files are in
+<a href="examples.tar.bz2">examples.tar.bz2</a> (latest Nov 2026).</p>
 
 <h2>Software architecture</h2>
 
@@ -92,7 +96,9 @@ place of the Fortran <code>COMMON</code> blocks.</p>
 </ul>
 
 <div class="note">
-  <strong>Dependencies:</strong> only <code>numpy</code> is needed to run the
+  <strong>Dependencies:</strong> only
+  <code>numpy</code> and <code>scimpy</code>
+  are needed to run the
   solver. <code>matplotlib</code> is needed for 2D and 3D plots, and
   <code>PySide6</code> only when you launch the GUI.
 </div>
