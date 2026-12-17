@@ -62,22 +62,20 @@ GUI with 3D plots, and can be called from your own Python code.
 
 <h2>Quick start</h2>
 
-<p>Download the
-<a href="https://udel.edu/~mm/nec81/nec81-2.2.0-py3-none-any.whl">wheel</a>
-(latest 8 Dec 2026) and install it. Only <code>numpy</code> is required for the
-solver; <code>[full]</code> adds plotting and the GUI.  You almost certainly
-want the full installation. :-)</p>
+<p>Install from PyPI. Only numpy and scipy are required for the solver;
+<code>[full]</code> adds plotting and the GUI. You almost certainly want
+the full installation. :-)</p>
 
-<pre><code>$ pip install "nec81-2.2.0-py3-none-any.whl[full]"</code></pre>
+<pre><code>$ pip install "nec81[full]"</code></pre>
 
-If you download a newer version of the wheel than you previously installed,
-use this command.  It reinstalls the wheel without re-installing
-dependencies:
-<pre><code>$ pip install --force-reinstall --no-deps "nec81-2.2.0-py3-none-any.whl[full]"</code></pre>
+<p>To upgrade an existing installation to the latest release:</p>
 
-<p>Prefer no download? <code>pip install "nec81[full] @
-git+https://github.com/ab3ap/nec81.git"</code> works too. The
-<a href="about.html">About</a> page lists other ways to install.</p>
+<pre><code>$ pip install --upgrade "nec81[full]"</code></pre>
+
+<p>Prefer the latest development code directly from GitHub?
+<code>pip install "nec81[full] @ git+https://github.com"</code>
+works too. The <a href="about.html">About</a> page lists other ways to
+install.</p>
 
 <p>Here is a small useful model: a half-wave dipole for 20 m. Save this as
 <code>dipole.nec</code>:</p>

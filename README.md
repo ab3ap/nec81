@@ -9,12 +9,20 @@ A complete Python and NumPy conversion of **NEC-81 (v2.2)** preserving the full 
 
 ## Features & Installation
 
-* **Core Features:** Full NEC-2 solver core (wires, surface patches, symmetry, transmission lines, loads, ground models, and near-field grids), flexible input formats, interactive PySide6 GUI, and NSMA WG16.99.050 `.adf` export.
-* **Quick Install:** 
+* **Core Features:** Full NEC-2 solver core (wires, surface patches,
+  symmetry, transmission lines, loads, ground models, and near-field
+  grids), flexible input formats, interactive PySide6 GUI, and NSMA
+  WG16.99.050 `.adf` export.
+* **Quick Install (PyPI):**
+  ```bash
+  pip install "nec81[full]"
+  ```
+  *(Use `pip install nec81` for the NumPy/SciPy solver core only, or
+  `pip install "nec81[plots]"` for Matplotlib without the GUI.)*
+* **Install Latest Development Code (GitHub):**
   ```bash
   pip install "nec81[full] @ git+https://github.com"
   ```
-  *(See documentation for release archive installation options).*
 
 ## Usage & Configuration
 
